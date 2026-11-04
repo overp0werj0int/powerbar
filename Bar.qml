@@ -6309,12 +6309,11 @@ Item {
       y: (foldHandle.height - height) / 2
       rounding: root.metricsOf(hostWindow).highlightRadius
     }
-    ZoneDot { ink: root.barForeground }
+    ZoneDot { id: handleDot; ink: root.barForeground }
     Rectangle {
       id: handleBadge
-      readonly property var spot: CellModel.badge(
-        { x: handleHighlight.x, y: handleHighlight.y, width: handleHighlight.width, height: handleHighlight.height, radius: handleHighlight.rounding },
-        { width: foldHandle.width, height: foldHandle.height }, { width: width, height: height })
+      readonly property var spot: CellModel.dotBadge(
+        foldHandle, root.vertical ? foldHandle.width : foldHandle.height, handleDot.width, { width: width, height: height })
       visible: root.dotsBadge && foldHandle.shownCount > 0
       width: Math.max(Style.space(12), handleBadgeLabel.implicitWidth + Style.space(5))
       height: Style.space(12)
@@ -6381,15 +6380,10 @@ Item {
     visible: opacity > 0
     Accessible.ignored: true
     Behavior on opacity { enabled: root.animationsEnabled; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-    ZoneDot { ink: root.barForeground; opacity: 0.35 }
+    ZoneDot { id: yieldDot; ink: root.barForeground; opacity: 0.35 }
     Rectangle {
-      readonly property real thick: root.metricsOf(root.targetWindow(yieldMarker)).thickness
-      readonly property var spot: CellModel.badge(
-        { x: (yieldMarker.width - (root.vertical ? thick : yieldMarker.cellPlace.cell)) / 2,
-          y: (yieldMarker.height - (root.vertical ? yieldMarker.cellPlace.cell : thick)) / 2,
-          width: root.vertical ? thick : yieldMarker.cellPlace.cell, height: root.vertical ? yieldMarker.cellPlace.cell : thick,
-          radius: root.metricsOf(yieldMarker.homeWindow).highlightRadius },
-        { width: yieldMarker.width, height: yieldMarker.height }, { width: width, height: height })
+      readonly property var spot: CellModel.dotBadge(
+        yieldMarker, root.vertical ? yieldMarker.width : yieldMarker.height, yieldDot.width, { width: width, height: height })
       visible: root.dotsBadge
       width: Math.max(Style.space(12), yieldBadgeLabel.implicitWidth + Style.space(5))
       height: Style.space(12)

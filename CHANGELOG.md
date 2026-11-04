@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The count on a zone's dots now sits as far right of the dots as above them,
+  midway to the bar's edge, on every bar size and style. It used to follow the
+  highlight's corner, so it drifted away on taller bars and a flat large bar
+  cut it off at the top of the screen.
 - Readable over windows, Animations, Pages in perspective and Count on the
   dots moved from the Behavior page to the Look page, in a new Details strip
   across the bottom of the plate. Their settings keep their names and values.
