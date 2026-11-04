@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- On the Layout page with two different screens, the bar layer's widget count
+  no longer runs through the Preview picker. It sits under the picker now.
 - The count on a zone's dots now sits as far right of the dots as above them,
   midway to the bar's edge, on every bar size and style. It used to follow the
   highlight's corner, so it drifted away on taller bars and a flat large bar

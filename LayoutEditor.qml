@@ -933,6 +933,7 @@ Item {
     // it changes the picture only, never the layout. It sits in the bar
     // layer's spare column, flat.
     Dropdown {
+        id: previewPicker
         visible: editor.screensDiffer
         anchors.right: parent.right
         y: editor.stackTop
@@ -1132,6 +1133,7 @@ Item {
             animate: editor.bar.animationsEnabled
             title: editor.shelfInfo[plate.mode].title
             caption: editor.shelfInfo[plate.mode].caption
+            countSeen: plate.index === 0 && previewPicker.visible ? previewPicker.height + Gap.xs : 0
             count: {
                 var n = 0;
                 editor.columnsFor(plate.mode).forEach(function (c) {

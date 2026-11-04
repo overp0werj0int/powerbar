@@ -2,6 +2,7 @@ import QtQuick
 import qs.Commons
 import qs.Commons as Commons
 import "MotionModel.js" as MotionModel
+import "PreferencesModel.js" as Model
 
 // One layer's plate on the Layout and Groups pages (docs/behavior/
 // preferences.md PREFS-99): tilted back about its top edge, seen from
@@ -26,6 +27,9 @@ Item {
     property string title: ""
     property string caption: ""
     property string count: ""
+    // How far under the plate's top the count is seen, when something flat
+    // takes its place on the caption's line.
+    property real countSeen: 0
     // Where the label column ends, for what a page puts under it.
     readonly property real labelBottom: labelColumn.y + labelColumn.height
     readonly property real labelX: labelColumn.x
@@ -77,7 +81,7 @@ Item {
     }
     InkText {
         x: face.pad + face.columns.xs[6]
-        y: labelColumn.y + captionText.y
+        y: face.countSeen > 0 ? Model.tiltedPlaneHeight(face.countSeen, face.tilt, face.planeDistance) : labelColumn.y + captionText.y
         width: face.columns.widths[6] - Style.space(2)
         horizontalAlignment: Text.AlignRight
         text: face.count
