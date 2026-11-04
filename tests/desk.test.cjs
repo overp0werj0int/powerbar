@@ -20,22 +20,19 @@ test('strips share the plate equally, 12 px apart', () => {
   assert.deepEqual(plain(model.stripBoxes(1380, 0, 12)), []);
 });
 
-test('a wide strip runs across the plate under the strips beside each other', () => {
+test('a wide strip runs across its own plate, the others side by side on theirs', () => {
   const strips = [{ height: 90.5 }, { height: 120 }, { wide: true, height: 60.2 }];
   const plate = plain(model.plateBoxes(1000, strips, 20));
   assert.deepEqual(plate.boxes, [
     { x: 0, y: 0, width: 490, height: 120 },
     { x: 510, y: 0, width: 490, height: 120 },
-    { x: 0, y: 140, width: 1000, height: 61 },
+    { x: 0, y: 0, width: 1000, height: 61 },
   ]);
-  assert.equal(plate.height, 201);
-  assert.equal(plain(model.plateBoxes(1000, [{ wide: true, height: 60 }], 20)).boxes[0].y, 0);
-  assert.equal(plain(model.plateBoxes(1000, [], 20)).height, 0);
-  const inset = plain(model.plateBoxes(1000, strips, 20, 800));
-  assert.deepEqual([inset.boxes[2].x, inset.boxes[2].width], [100, 800]);
-  assert.equal(inset.boxes[0].x, 0);
-  assert.equal(inset.rowHeight, inset.boxes[0].height);
-  assert.equal(plain(model.plateBoxes(1000, strips, 20, 1200)).boxes[2].width, 1000);
+  assert.deepEqual([plate.rowHeight, plate.wideHeight], [120, 61]);
+  const two = plain(model.plateBoxes(1000, [{ wide: true, height: 60 }, { wide: true, height: 40 }], 20));
+  assert.deepEqual(two.boxes.map((b) => b.y), [0, 80]);
+  assert.equal(two.wideHeight, 120);
+  assert.deepEqual([plain(model.plateBoxes(1000, [], 20)).rowHeight, plain(model.plateBoxes(1000, [], 20)).wideHeight], [0, 0]);
 });
 
 test('j and k go to the control below or above, then on to the next strip', () => {

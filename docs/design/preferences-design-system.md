@@ -182,9 +182,9 @@ Gaps are Fibonacci numbers, each about φ times the one before, each through
 | xxs | 2 | `Gap.xxs` | A text pair: label and its caption, title and its caption, a field label and its control, a control and its hint, a name field and its caption |
 | xs | 3 | `Gap.xs` | Siblings in one group: pick rows, chips, tabs, keys of a combo, rows in a zone, pool chips, zone squares, layer rows. A control's vertical padding |
 | s | 5 | `Gap.s` | Inside a control: horizontal padding, keycap and its word, a fader's name and its rail, a zone's name and its rows. How far a row's highlight reaches past its text |
-| m | 8 | `Gap.m` | Controls and fields in a strip or an inspector column. A tile's padding. A dot or icon and its label |
-| l | 13 | `Gap.l` | A strip's padding. Title block, controls and faders as blocks. Zone and zone. Legend columns. The inspector's body blocks. The room on each side of a hairline |
-| xl | 21 | `Gap.xl` | Strip and strip. Layer and layer, measured from the slab edge. The card's top and bottom padding. The inspector's padding and its column gap |
+| m | 8 | `Gap.m` | Controls and fields in a strip or an inspector column. A tile's and a desk strip's padding. A dot or icon and its label |
+| l | 13 | `Gap.l` | An inspector strip's padding, and its title block, controls and faders as blocks. Strip and strip, zone and zone. Legend columns. The inspector's body blocks. The room on each side of a hairline |
+| xl | 21 | `Gap.xl` | Layer and layer, measured from the slab edge. The card's top and bottom padding. The inspector's padding and its column gap |
 | xxl | 34 | `Gap.xxl` | Header and desk or plates. Page title and tabs. The Tuning tab and Close |
 | xxxl | 55 | `Gap.xxxl` | The card's side inset. A plate's least height. The inspector's preview box height |
 
@@ -204,8 +204,8 @@ Desks (Look, Behavior, Tuning):
 | Group | rows of a pick list; chips; keys of a combo; tabs | xs 3 |
 | Control | row padding; chip padding; shortcut row padding | xs × s (3 × 5) |
 | Strip body | row, group, field, hairline | m 8 |
-| Strip | padding; title block, body, faders | l 13 |
-| Desk | strip and strip | xl 21 |
+| Strip | padding; title block, body, faders | m 8 on a desk page, l 13 in an inspector |
+| Desk | strip and strip | l 13 |
 | Page | header and desk; page title and tabs | xxl 34 |
 | Card | top padding; side inset | xl 21; xxxl 55 |
 
@@ -237,8 +237,8 @@ Groups' plates and inspector:
 
 The chains each page must keep (each step at least 1.4 times the last):
 rows in a zone → tile padding → zone gap → layer gap → header gap
-(3 → 8 → 13 → 21 → 34); text pair → group → strip body → strip padding →
-strip gap (2 → 3 → 8 → 13 → 21); in the inspector, "Show" and its chips →
+(3 → 8 → 13 → 21 → 34); text pair → group → strip body and padding → strip
+gap → layer gap (2 → 3 → 8 → 13 → 21); in the inspector, "Show" and its chips →
 chip and chip → field and field → body blocks → columns (2 → 3 → 8 → 13 → 21).
 
 ### Alignment
@@ -349,8 +349,9 @@ a 1 px border at 22 %, `Round.control`.
 ### Desk strip
 
 `DeskStrip.qml`, a `ZoneTile` without a name: the tile colour, its 1 px
-edge, `Round.container`, the 6 px slab edge (PREFS-125). Inside, `l`
-padding, then three blocks `l` apart:
+edge, `Round.container`, the 6 px slab edge (PREFS-125). Inside, a tile's
+`m` padding on a desk page (`l` in an inspector), then three blocks that far
+apart:
 
 1. The title block: title (section), `xxs`, caption (caption, secondary,
    wraps).
@@ -493,12 +494,13 @@ There are three. Pick the one that fits what the page edits.
 For settings: rows, choices and faders. `DeskPage.qml` (PREFS-124): one
 plate, tilted like the layers, its top at the layers' top line, as wide as
 the layers and centred on the same axis, without the label or count column.
-The strips (`DeskStrip`, the page's children) share its width equally, `xl`
-apart, and are all as tall as the tallest. A tall plate tilted back is seen
-wider at its near edge, so the desk narrows until the strips' near edge stays
-on the page (`DeskPage.qml` `plateWidth`). A `wide` strip runs under them and
-narrows further, to be seen no wider than they are, so it takes no width from
-them. Switch rows that share a wide strip sit in a `DeskRowLine`, which walks
+The strips (`DeskStrip`, the page's children) share its width equally, `l`
+apart as the zones are, and are all as tall as the tallest. A tall plate
+tilted back is seen wider at its near edge, so the desk narrows until that
+edge stays on the page (`DeskPage.qml` `plateWidth`). A strip across the page
+(`wide:`) lies on a plate of its own, `xl` under them as a layer is under
+another, turning about its own top so its text is seen the size of theirs.
+Switch rows that share a wide strip sit in a `DeskRowLine`, which walks
 as a row of chips. The legend is at the bottom left.
 
 The cursor walks the controls (PREFS-126, `DeskModel.js`): j/k down and up a

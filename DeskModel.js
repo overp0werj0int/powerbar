@@ -21,25 +21,24 @@ function stripBoxes(width, count, gap) {
   return out
 }
 
-// A plate's strips, from { wide, height } in walk order: the rest side by side,
-// as tall as the tallest, and each wide strip across the plate under them,
-// `gap` apart. Returns { boxes: { x, y, width, height } per strip, height }.
-function plateBoxes(width, strips, gap, wideWidth) {
+// A desk's strips, from { wide, height } in walk order: the rest side by side
+// on the plate, as tall as the tallest (rowHeight), and each wide strip across
+// the plate under them, from that plate's top (wideHeight in all), gap apart.
+function plateBoxes(width, strips, gap) {
   var row = strips.filter(function(s) { return !s.wide })
   var columns = stripBoxes(width, row.length, gap)
   var rowHeight = Math.ceil(row.reduce(function(h, s) { return Math.max(h, s.height) }, 0))
-  var across = Math.min(width, wideWidth || width)
-  var column = 0, y = row.length ? rowHeight + gap : 0
+  var column = 0, y = 0
   var boxes = strips.map(function(s) {
     if (!s.wide) {
       var c = columns[column++]
       return { x: c.x, y: 0, width: c.width, height: rowHeight }
     }
-    var box = { x: (width - across) / 2, y: y, width: across, height: Math.ceil(s.height) }
+    var box = { x: 0, y: y, width: width, height: Math.ceil(s.height) }
     y += box.height + gap
     return box
   })
-  return { boxes: boxes, rowHeight: rowHeight, height: y > 0 ? y - gap : 0 }
+  return { boxes: boxes, rowHeight: rowHeight, wideHeight: y > 0 ? y - gap : 0 }
 }
 
 function controlsOf(strips, s) {

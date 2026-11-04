@@ -6,9 +6,9 @@ import "PreferencesModel.js" as Model
 
 // One strip on a desk (DeskPage; docs/behavior/preferences.md PREFS-125): a
 // Layout page tile (ZoneTile: its colour, 1 px edge, radius and 6 px slab
-// edge) with l of padding, its title and caption a text pair, then l below
-// its controls m apart, a footnote and its faders at the bottom, one under
-// the other (the golden spacing, PREFS-133). The
+// edge) with the padding its desk asks for, its title and caption a text
+// pair, then that far below its controls m apart, a footnote and its faders
+// at the bottom, one under the other (the golden spacing, PREFS-133). The
 // camera's torn cap and its shade fall over its surface where the camera's
 // column crosses it, continuing what the gaps show. The desk places it and gives every
 // strip the tallest one's height. Its lift says the cursor is in it, as a
@@ -20,13 +20,14 @@ ZoneTile {
   property string caption: ""
   property string footnote: ""
   // Across the plate, under the strips side by side.
-  property bool wide: false
   // The controls, top to bottom; the faders go at the bottom.
   default property alias content: body.data
   property alias faders: faderColumn.data
   // Set by the desk.
   property Item desk: null
-  readonly property real padding: Gap.l
+  readonly property real padding: desk ? desk.stripPad : Gap.l
+  // Where its plate's top is seen.
+  readonly property real seenTop: desk && parent ? desk.seenTop + parent.y : 0
   readonly property bool holdsCursor: {
     for (var p = strip.Window.activeFocusItem; p; p = p.parent)
       if (p === strip)
@@ -89,8 +90,8 @@ ZoneTile {
       x: beamClip.beamStart - spillClip.reach
       width: colWidth + 2 * spillClip.reach
       height: parent.height
-      vTop: strip.desk ? Model.tiltedDepth(strip.desk.seenTop + Model.tiltedHeight(strip.y, strip.desk.tilt, strip.desk.planeDistance) - strip.desk.line, strip.desk.tilt, strip.desk.planeDistance) : 0
-      vBottom: strip.desk ? Model.tiltedDepth(strip.desk.seenTop + Model.tiltedHeight(strip.y + strip.height, strip.desk.tilt, strip.desk.planeDistance) - strip.desk.line, strip.desk.tilt, strip.desk.planeDistance) : 0
+      vTop: strip.desk ? Model.tiltedDepth(strip.seenTop + Model.tiltedHeight(strip.y, strip.desk.tilt, strip.desk.planeDistance) - strip.desk.line, strip.desk.tilt, strip.desk.planeDistance) : 0
+      vBottom: strip.desk ? Model.tiltedDepth(strip.seenTop + Model.tiltedHeight(strip.y + strip.height, strip.desk.tilt, strip.desk.planeDistance) - strip.desk.line, strip.desk.tilt, strip.desk.planeDistance) : 0
     }
   }
   Item {
@@ -108,8 +109,8 @@ ZoneTile {
       x: beamClip.beamStart
       width: strip.desk ? strip.desk.beamWidth : 0
       height: parent.height
-      vTop: strip.desk ? Model.tiltedDepth(strip.desk.seenTop + Model.tiltedHeight(strip.y, strip.desk.tilt, strip.desk.planeDistance) - strip.desk.line, strip.desk.tilt, strip.desk.planeDistance) : 0
-      vBottom: strip.desk ? Model.tiltedDepth(strip.desk.seenTop + Model.tiltedHeight(strip.y + strip.height, strip.desk.tilt, strip.desk.planeDistance) - strip.desk.line, strip.desk.tilt, strip.desk.planeDistance) : 0
+      vTop: strip.desk ? Model.tiltedDepth(strip.seenTop + Model.tiltedHeight(strip.y, strip.desk.tilt, strip.desk.planeDistance) - strip.desk.line, strip.desk.tilt, strip.desk.planeDistance) : 0
+      vBottom: strip.desk ? Model.tiltedDepth(strip.seenTop + Model.tiltedHeight(strip.y + strip.height, strip.desk.tilt, strip.desk.planeDistance) - strip.desk.line, strip.desk.tilt, strip.desk.planeDistance) : 0
     }
   }
 
@@ -119,7 +120,7 @@ ZoneTile {
     y: strip.padding
     width: strip.width - 2 * strip.padding
     height: Math.max(implicitHeight, strip.height - 2 * strip.padding)
-    spacing: Gap.l
+    spacing: strip.padding
     ColumnLayout {
       Layout.fillWidth: true
       spacing: Gap.xxs

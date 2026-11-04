@@ -34,6 +34,7 @@ Item {
   readonly property real beamLeft: 0
   readonly property real beamWidth: 0
   readonly property real seenTop: 0
+  readonly property real stripPad: Gap.l
   readonly property real line: 0
   readonly property var stripList: {
     var out = [];
@@ -50,7 +51,7 @@ Item {
     };
   }), Gap.l)
   readonly property var boxes: plateLayout.boxes
-  readonly property real stripHeight: plateLayout.height
+  readonly property real stripHeight: plateLayout.rowHeight
   function boxOf(strip) {
     var i = stripList.indexOf(strip);
     return i >= 0 && boxes[i] ? boxes[i] : null;

@@ -440,8 +440,7 @@ DeskPage {
 
   // ---------------------------------------------------------- 7 Details
   // Outside the appearance scopes, so they hold in every theme.
-  DeskStrip {
-    wide: true
+  wide: DeskStrip {
     title: "Details"
     caption: "The same in every theme."
     DeskRowLine {

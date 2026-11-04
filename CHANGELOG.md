@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The Look, Behavior and Tuning pages are as compact as the Layout and Groups
+  pages: strips sit as close as zones do and have a tile's padding. Details
+  lies on a plate of its own, a layer's gap below the strips, so its text is
+  the same size as theirs. Border thickness now fits its strip.
 - On the Layout page with two different screens, the bar layer's widget count
   no longer runs through the Preview picker. It sits under the picker now.
 - The count on a zone's dots now sits as far right of the dots as above them,
