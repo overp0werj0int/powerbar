@@ -30,6 +30,8 @@ BorderSurface {
   // The legend's line for Space while the cursor is here, if the page's
   // does not say it (a Look pick row's "Choose it").
   property string spaceHint: ""
+  // In a line of rows: the text starts level with its neighbours'.
+  property bool textFromTop: false
   signal activated()
 
   // On a desk (DeskPage): one stop that draws its own cursor.
@@ -100,7 +102,7 @@ BorderSurface {
   RowLayout {
     id: content
     x: Gap.s
-    y: (row.height - height) / 2
+    y: row.textFromTop ? Gap.xs : (row.height - height) / 2
     width: row.width - 2 * Gap.s
     spacing: Gap.m
     // The pick mark.

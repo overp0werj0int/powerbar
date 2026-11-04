@@ -19,6 +19,8 @@ ZoneTile {
   property string title: ""
   property string caption: ""
   property string footnote: ""
+  // Across the plate, under the strips side by side.
+  property bool wide: false
   // The controls, top to bottom; the faders go at the bottom.
   default property alias content: body.data
   property alias faders: faderColumn.data
@@ -53,8 +55,9 @@ ZoneTile {
   readonly property real naturalHeight: column.implicitHeight + 2 * padding
   readonly property var box: desk ? desk.boxOf(strip) : null
   x: box ? box.x : 0
+  y: box ? box.y : 0
   width: box ? box.width : 0
-  height: desk ? desk.stripHeight : naturalHeight
+  height: box ? box.height : naturalHeight
 
   pad: padding
   nameShown: false
@@ -86,8 +89,8 @@ ZoneTile {
       x: beamClip.beamStart - spillClip.reach
       width: colWidth + 2 * spillClip.reach
       height: parent.height
-      vTop: strip.desk ? Model.tiltedDepth(strip.desk.seenTop - strip.desk.line, strip.desk.tilt, strip.desk.planeDistance) : 0
-      vBottom: strip.desk ? Model.tiltedDepth(strip.desk.seenTop + Model.tiltedHeight(strip.height, strip.desk.tilt, strip.desk.planeDistance) - strip.desk.line, strip.desk.tilt, strip.desk.planeDistance) : 0
+      vTop: strip.desk ? Model.tiltedDepth(strip.desk.seenTop + Model.tiltedHeight(strip.y, strip.desk.tilt, strip.desk.planeDistance) - strip.desk.line, strip.desk.tilt, strip.desk.planeDistance) : 0
+      vBottom: strip.desk ? Model.tiltedDepth(strip.desk.seenTop + Model.tiltedHeight(strip.y + strip.height, strip.desk.tilt, strip.desk.planeDistance) - strip.desk.line, strip.desk.tilt, strip.desk.planeDistance) : 0
     }
   }
   Item {
@@ -105,8 +108,8 @@ ZoneTile {
       x: beamClip.beamStart
       width: strip.desk ? strip.desk.beamWidth : 0
       height: parent.height
-      vTop: strip.desk ? Model.tiltedDepth(strip.desk.seenTop - strip.desk.line, strip.desk.tilt, strip.desk.planeDistance) : 0
-      vBottom: strip.desk ? Model.tiltedDepth(strip.desk.seenTop + Model.tiltedHeight(strip.height, strip.desk.tilt, strip.desk.planeDistance) - strip.desk.line, strip.desk.tilt, strip.desk.planeDistance) : 0
+      vTop: strip.desk ? Model.tiltedDepth(strip.desk.seenTop + Model.tiltedHeight(strip.y, strip.desk.tilt, strip.desk.planeDistance) - strip.desk.line, strip.desk.tilt, strip.desk.planeDistance) : 0
+      vBottom: strip.desk ? Model.tiltedDepth(strip.desk.seenTop + Model.tiltedHeight(strip.y + strip.height, strip.desk.tilt, strip.desk.planeDistance) - strip.desk.line, strip.desk.tilt, strip.desk.planeDistance) : 0
     }
   }
 

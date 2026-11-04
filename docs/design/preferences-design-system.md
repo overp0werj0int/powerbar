@@ -495,8 +495,11 @@ plate, tilted like the layers, its top at the layers' top line, as wide as
 the layers and centred on the same axis, without the label or count column.
 The strips (`DeskStrip`, the page's children) share its width equally, `xl`
 apart, and are all as tall as the tallest. A tall plate tilted back is seen
-wider at its near edge, so the desk narrows until that edge stays on the
-page (`DeskPage.qml:76`). The legend is at the bottom left.
+wider at its near edge, so the desk narrows until the strips' near edge stays
+on the page (`DeskPage.qml` `plateWidth`). A `wide` strip runs under them and
+narrows further, to be seen no wider than they are, so it takes no width from
+them. Switch rows that share a wide strip sit in a `DeskRowLine`, which walks
+as a row of chips. The legend is at the bottom left.
 
 The cursor walks the controls (PREFS-126, `DeskModel.js`): j/k down and up a
 strip and on into the next, h/l a value or the next chip, and past a row's
@@ -591,8 +594,8 @@ Rules:
 ## 12. Pages in perspective
 
 The Layout and Groups plates and the desks are drawn as an exploded view of
-the bar: each plate is tilted back about its top edge (PREFS-99). Behavior's
-"Pages in perspective" (`powerbarPreferencesTilt`, default on, PREFS-70)
+the bar: each plate is tilted back about its top edge (PREFS-99). Look's
+"Pages in perspective" (`powerbarPreferencesTilt`, default on, PREFS-135)
 lays them flat; Omarchy's animations switch does not change the tilt.
 
 | Number | Value | Code |
@@ -726,7 +729,7 @@ Motion follows Omarchy's one switch, as Omarchy's own widgets, panels and
 
 A plugin's own animation switch, if it has one, is only a second "off":
 Omarchy's switch off stops the plugin's motion whatever its own says.
-Powerbar keeps its Animations row (`powerbarAnimations`, PREFS-70) for
+Powerbar keeps its Animations row (`powerbarAnimations`, PREFS-135) for
 people who want a still bar on an animated desktop; `bar.animationsEnabled`
 is that option and `!Style.reduceMotion` (Bar.qml `systemMotion`,
 INTEG-21), and while Omarchy's switch is off the row keeps showing its own

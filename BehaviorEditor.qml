@@ -6,8 +6,8 @@ import qs.Commons as Commons
 // The Behavior page (docs/behavior/preferences.md PREFS-131): how the bar
 // comes and goes, where on-demand widgets show, and its keyboard, as three
 // strips of rows on a desk (DeskPage). Every control is a row, so h/l go to
-// the same row of the next strip. While the Notch style draws, Readable
-// over windows and In a drawer give way (PREFS-96).
+// the same row of the next strip. While the Notch style draws, In a drawer
+// and On a shelf give way (PREFS-96).
 DeskPage {
   id: behavior
   // Where the first start's notification and the keyboard mode's opener put
@@ -40,7 +40,7 @@ DeskPage {
   // ---------------------------------------------------- 1 Comes and goes
   DeskStrip {
     title: "Comes and goes"
-    caption: "When the bar shows itself, and how it moves."
+    caption: "When the bar shows itself."
     DeskRow {
       label: "Autohide"
       caption: "The bar slides away; the pointer at the edge, or the keyboard, brings it back."
@@ -54,34 +54,6 @@ DeskPage {
       caption: "A hidden bar peeks for a moment when a widget changes, with that widget lit."
       checked: behavior.preferences.options.autoHideActivity
       onActivated: behavior.preferences.setOption("powerbarAutoHideActivity", !checked)
-    }
-    // Powerbar's safety minimum for surfaces over windows, not a theme value,
-    // so it stays outside the appearance scopes. The notch is always opaque,
-    // so it has nothing to raise there.
-    DeskRow {
-      visible: !behavior.preferences.notchMode
-      label: "Readable over windows"
-      caption: "A darker surface whenever a window sits under the bar."
-      checked: behavior.bar ? behavior.bar.surfaceEffects.readableOverlay : true
-      onActivated: behavior.preferences.setOption("powerbarReadableOverlay", !checked)
-    }
-    DeskRow {
-      label: "Animations"
-      // Powerbar's own option; Hyprland's animations off stops motion too
-      // (INTEG-21), and the caption says so rather than flipping the switch.
-      caption: behavior.bar && !behavior.bar.systemMotion
-        ? "Off while Hyprland's animations are off (omarchy toggle animations)."
-        : "Drawers, drops and peeks move. Off, they snap, and nothing runs each frame."
-      checked: behavior.bar ? behavior.bar.barOptions.animations : true
-      onActivated: behavior.preferences.setOption("powerbarAnimations", !checked)
-    }
-    // Preferences' own look, apart from the bar's motion: the exploded
-    // view's tilt (PREFS-99), flat for a plainer page.
-    DeskRow {
-      label: "Pages in perspective"
-      caption: "Preferences draws its pages as plates tilted back. Off, they lie flat."
-      checked: behavior.preferences.options.preferencesTilt
-      onActivated: behavior.preferences.setOption("powerbarPreferencesTilt", !checked)
     }
   }
 
@@ -124,13 +96,6 @@ DeskPage {
         checked: onDemand.shown === "menu"
         onActivated: behavior.preferences.setOption("powerbarOnDemand", "menu")
       }
-    }
-    Hairline {}
-    DeskRow {
-      label: "Count on the dots"
-      caption: "Each dot shows how many widgets wait behind it."
-      checked: behavior.preferences.options.dotsBadge
-      onActivated: behavior.preferences.setOption("powerbarDotsBadge", !checked)
     }
   }
 

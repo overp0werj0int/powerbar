@@ -6,7 +6,8 @@ import "AppearanceModel.js" as AppearanceModel
 
 // The Look page (docs/behavior/preferences.md PREFS-130): the bar's style
 // and place, size, shape, surface, shadow and, on a machine with a notched
-// screen, the notch, as strips on a desk (DeskPage), every change showing on
+// screen, the notch, as strips on a desk (DeskPage), with a wide Details strip
+// under them, every change showing on
 // the bar above the page at once. While the Notch style draws, what cannot
 // apply gives way (PREFS-96): Large bar and the Shape and Surface strips.
 DeskPage {
@@ -64,6 +65,11 @@ DeskPage {
     Accessible.name: text
   }
   readonly property string themeValue: "Back to the theme's value"
+  // A row in the Details line: as tall as the line, its text from the top.
+  component DetailRow: DeskRow {
+    Layout.fillHeight: true
+    textFromTop: true
+  }
   // A pick-one row with no caption: one line, its ring filled when chosen.
   component PickRow: DeskRow {
     property string option: ""
@@ -430,5 +436,46 @@ DeskPage {
         }
       }
     ]
+  }
+
+  // ---------------------------------------------------------- 7 Details
+  // Outside the appearance scopes, so they hold in every theme.
+  DeskStrip {
+    wide: true
+    title: "Details"
+    caption: "The same in every theme."
+    DeskRowLine {
+      // Powerbar's safety minimum for surfaces over windows. The notch is
+      // always opaque, so it has nothing to raise there.
+      DetailRow {
+        visible: !look.preferences.notchMode
+        label: "Readable over windows"
+        caption: "A darker surface whenever a window sits under the bar."
+        checked: look.bar ? look.bar.surfaceEffects.readableOverlay : true
+        onActivated: look.preferences.setOption("powerbarReadableOverlay", !checked)
+      }
+      DetailRow {
+        label: "Animations"
+        // Powerbar's own option; Hyprland's animations off stops motion too
+        // (INTEG-21), and the caption says so rather than flipping the switch.
+        caption: look.bar && !look.bar.systemMotion ? "Off while Hyprland's animations are off (omarchy toggle animations)." : "Drawers, drops and peeks move. Off, they snap, and nothing runs each frame."
+        checked: look.bar ? look.bar.barOptions.animations : true
+        onActivated: look.preferences.setOption("powerbarAnimations", !checked)
+      }
+      // Preferences' own look, apart from the bar's motion: the exploded
+      // view's tilt (PREFS-99), flat for a plainer page.
+      DetailRow {
+        label: "Pages in perspective"
+        caption: "Preferences draws its pages as plates tilted back. Off, they lie flat."
+        checked: look.preferences.options.preferencesTilt
+        onActivated: look.preferences.setOption("powerbarPreferencesTilt", !checked)
+      }
+      DetailRow {
+        label: "Count on the dots"
+        caption: "Each dot shows how many widgets wait behind it."
+        checked: look.preferences.options.dotsBadge
+        onActivated: look.preferences.setOption("powerbarDotsBadge", !checked)
+      }
+    }
   }
 }

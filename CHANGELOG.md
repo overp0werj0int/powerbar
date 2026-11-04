@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Readable over windows, Animations, Pages in perspective and Count on the
+  dots moved from the Behavior page to the Look page, in a new Details strip
+  across the bottom of the plate. Their settings keep their names and values.
 - After `omarchy plugin update`, the bar keeps running the old code until the
   shell restarts. Powerbar now says so in a notification, and the README's
   Update section says to run `omarchy restart shell`.

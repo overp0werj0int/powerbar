@@ -11,7 +11,8 @@ import "PreferencesModel.js" as Model
 // turning about its top edge, flat with Pages in perspective off) at the
 // layers' top line, as wide as theirs and centred the same way, with no
 // label or count column; its strips (DeskStrip, the page's children) share
-// its width equally, Gap.xl (21 px) apart, all as tall as the tallest. The
+// its width equally, Gap.xl (21 px) apart, all as tall as the tallest, and a
+// wide strip runs across the plate under them. The
 // Layout page's camera hangs over it with the Layout page's own arguments;
 // each strip draws the cap's shade over the part of its surface under the
 // camera. The key legend is at the bottom left (PREFS-103).
@@ -55,36 +56,44 @@ Item {
     return out;
   }
   // The plate is the layers' width, but a tall plate tilted back is seen
-  // wider at its near edge: it narrows until that edge stays on the page.
-  // The height it fits is measured after the strips settle, and only grows
-  // until the strips or the page change, so the width cannot seesaw.
+  // wider at its near edge: it narrows until the strips' near edge stays on
+  // the page, and a wide strip narrows further, to be seen no wider than
+  // they are, so it costs them no width. The heights it fits are measured
+  // after the strips settle, and only grow until the strips or the page
+  // change, so the widths cannot seesaw.
+  property real fitRow: 0
   property real fitHeight: 0
   function fit() {
-    if (stripHeight > fitHeight)
-      fitHeight = stripHeight;
+    if (plateLayout.rowHeight > fitRow)
+      fitRow = plateLayout.rowHeight;
+    if (plateHeight > fitHeight)
+      fitHeight = plateHeight;
   }
   function refit() {
+    fitRow = 0;
     fitHeight = 0;
     Qt.callLater(fit);
   }
-  onStripHeightChanged: Qt.callLater(fit)
+  onPlateHeightChanged: Qt.callLater(fit)
   onWidthChanged: refit()
   readonly property int stripCount: stripList.length
   onStripCountChanged: refit()
-  readonly property real spread: Model.tiltedSpread(1, Model.tiltedHeight(fitHeight, tilt, planeDistance), tilt, planeDistance)
+  function spreadAt(height) {
+    return Model.tiltedSpread(1, Model.tiltedHeight(height, tilt, planeDistance), tilt, planeDistance);
+  }
+  readonly property real spread: spreadAt(fitRow)
   readonly property real plateWidth: Math.max(0, Math.min(layout.plateWidth, 2 * Math.min(layout.axis, width - layout.axis) / Math.max(1, spread)))
   readonly property real plateX: Math.max(0, Math.min(width - plateWidth, layout.axis - plateWidth / 2))
-  readonly property var boxes: DeskModel.stripBoxes(plateWidth, stripList.length, stripGap)
-  readonly property real stripHeight: {
-    var h = 0;
-    stripList.forEach(function (s) {
-      h = Math.max(h, s.naturalHeight);
-    });
-    return Math.ceil(h);
-  }
+  readonly property var plateLayout: DeskModel.plateBoxes(plateWidth, stripList.map(function (s) {
+    return {
+      wide: s.wide,
+      height: s.naturalHeight
+    };
+  }), stripGap, plateWidth * spread / spreadAt(fitHeight))
+  readonly property real plateHeight: plateLayout.height
   function boxOf(strip) {
     var i = stripList.indexOf(strip);
-    return i >= 0 && boxes[i] ? boxes[i] : null;
+    return i >= 0 && plateLayout.boxes[i] ? plateLayout.boxes[i] : null;
   }
   Component.onCompleted: {
     var kids = plateFace.children;
@@ -137,7 +146,7 @@ Item {
     x: -reach
     y: desk.layout.stackTop - headroom
     width: desk.width + 2 * reach
-    height: Math.ceil(Model.tiltedHeight(desk.stripHeight, desk.tilt, desk.planeDistance)) + Style.space(24) + headroom
+    height: Math.ceil(Model.tiltedHeight(desk.plateHeight, desk.tilt, desk.planeDistance)) + Style.space(24) + headroom
     z: 2
     layer.enabled: desk.tilt !== 0
     layer.samples: 4
@@ -146,7 +155,7 @@ Item {
       x: desk.plateX + smoothing.reach
       y: smoothing.headroom
       width: desk.plateWidth
-      height: desk.stripHeight
+      height: desk.plateHeight
       LayerPlate {
         id: plateFace
         width: plate.width
