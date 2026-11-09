@@ -181,9 +181,9 @@ Gaps are Fibonacci numbers, each about φ times the one before, each through
 |---|---|---|---|
 | xxs | 2 | `Gap.xxs` | A text pair: label and its caption, title and its caption, a field label and its control, a control and its hint, a name field and its caption |
 | xs | 3 | `Gap.xs` | Siblings in one group: pick rows, chips, tabs, keys of a combo, rows in a zone, pool chips, zone squares, layer rows. A control's vertical padding |
-| s | 5 | `Gap.s` | Inside a control: horizontal padding, keycap and its word, a fader's name and its rail, a zone's name and its rows. How far a row's highlight reaches past its text |
-| m | 8 | `Gap.m` | Controls and fields in a strip or an inspector column. A tile's and a desk strip's padding. A dot or icon and its label |
-| l | 13 | `Gap.l` | An inspector strip's padding, and its title block, controls and faders as blocks. Strip and strip, zone and zone. Legend columns. The inspector's body blocks. The room on each side of a hairline |
+| s | 5 | `Gap.s` | Inside a control: horizontal padding, keycap and its word, a fader's name and its rail. How far a row's highlight reaches past its text |
+| m | 8 | `Gap.m` | Controls and fields in a strip or an inspector column. A card's padding, tile or strip, to a control's surface on all four sides. A card's heading and what is under it. A dot or icon and its label |
+| l | 13 | `Gap.l` | A card's text from its sides (m and a control's s). Body and faders as blocks. Strip and strip, zone and zone. Legend columns. The inspector's body blocks. The room on each side of a hairline |
 | xl | 21 | `Gap.xl` | Layer and layer, measured from the slab edge. The card's top and bottom padding. The inspector's padding and its column gap |
 | xxl | 34 | `Gap.xxl` | Header and desk or plates. Page title and tabs. The Tuning tab and Close |
 | xxxl | 55 | `Gap.xxxl` | The card's side inset. A plate's least height. The inspector's preview box height |
@@ -203,8 +203,8 @@ Desks (Look, Behavior, Tuning):
 | Text pair | label and caption; "Screen edge", its chips and its hint | xxs 2 |
 | Group | rows of a pick list; chips; keys of a combo; tabs | xs 3 |
 | Control | row padding; chip padding; shortcut row padding | xs × s (3 × 5) |
-| Strip body | row, group, field, hairline | m 8 |
-| Strip | padding; title block, body, faders | m 8 on a desk page, l 13 in an inspector |
+| Strip body | heading and body; row, group, field, hairline | m 8 |
+| Strip | padding to a control's surface, all four sides, desk or inspector; text from the sides; body and faders | m 8; l 13; l 13 |
 | Desk | strip and strip | l 13 |
 | Page | header and desk; page title and tabs | xxl 34 |
 | Card | top padding; side inset | xl 21; xxxl 55 |
@@ -215,8 +215,8 @@ Layout's plates:
 |---|---|---|
 | Text pair | layer title and caption | xxs 2 |
 | Group | rows in a zone; rows on the Hidden slab | xs 3 |
-| Control | a row's side padding; zone name and its rows | s 5 |
-| Tile | tile padding; icon and name | m 8 |
+| Control | a row's side padding | s 5 |
+| Tile | tile padding; zone name and its rows; icon and name | m 8 |
 | Plate | zone and zone; the plate's side padding | l 13 |
 | Stack | layer and layer (slab edge to next plate) | xl 21 |
 | Page | header and plates | xxl 34 |
@@ -240,6 +240,27 @@ rows in a zone → tile padding → zone gap → layer gap → header gap
 (3 → 8 → 13 → 21 → 34); text pair → group → strip body and padding → strip
 gap → layer gap (2 → 3 → 8 → 13 → 21); in the inspector, "Show" and its chips →
 chip and chip → field and field → body blocks → columns (2 → 3 → 8 → 13 → 21).
+
+### Card padding
+
+One rule on every page. A card is a tile, a desk strip or an inspector strip.
+Its padding is `m`, measured to a control's surface, on all four sides. A
+control's own padding is `xs` × `s`, so text stands `l` from a card's sides
+(8 + 5 = 13), and the heading, which is text with no surface, sits on that same
+line, `m` from the top.
+
+| From the card's edge | Step |
+|---|---|
+| A control's surface, every side | m 8 |
+| Text, at the sides | l 13 |
+| Heading, from the top | m 8 |
+| What is under the heading | m 8 below it |
+
+The padding stays empty. A scroll thumb stands inside it, at the rows' right
+end: 2 px wide, `xs` off the rows, which give up `s` while they scroll. A
+highlight, a focus area or a fader's area reaches `s` past text and no further,
+so it stops at the padding too. A knob's ring stands `xs` off the knob, inside
+that reach.
 
 ### Alignment
 
@@ -350,15 +371,16 @@ a 1 px border at 22 %, `Round.control`.
 
 `DeskStrip.qml`, a `ZoneTile` without a name: the tile colour, its 1 px
 edge, `Round.container`, the 6 px slab edge (PREFS-125). Inside, a tile's
-`m` padding on a desk page (`l` in an inspector), then three blocks that far
-apart:
+padding (see Card padding), on a desk page and in an inspector alike, then
+three blocks:
 
 1. The title block: title (section), `xxs`, caption (caption, secondary,
    wraps).
-2. The body: controls `m` apart; a group of pick rows is one control with
+2. The body, `m` under the title block: controls `m` apart; a group of pick rows is one control with
    its rows `xs` apart; a hairline has `l` on each side.
-3. The footer block: an optional footnote (caption, secondary), then the
-   faders `m` apart, each the strip's inner width.
+3. The footer block: an optional footnote (caption, secondary) `m` under the
+   body, then the faders `l` under that and `m` apart, each the strip's inner
+   width.
 
 Every strip on a desk is as tall as the tallest; the space goes between the
 body and the footer block.
@@ -412,10 +434,10 @@ line, caption size, secondary.
 
 `ZoneTile.qml` (PREFS-99, PREFS-106): the slab edge, the surface
 (`Round.container`, a 12 % hairline), the zone's name at the top (caption,
-secondary; primary for the cursor's zone, DemiBold on its own layer), `s`,
+secondary; primary for the cursor's zone, DemiBold on its own layer), `m`,
 then a window of rows `xs` apart that scrolls when the layer gives the tile
 less room than its rows need, with fades over the rows cut at its edges and
-a thin thumb at its right edge. Padding `m`. The zone name starts at the
+a thin thumb at the rows' right end. Padding `m` (see Card padding). The zone name starts at the
 rows' text edge. An empty tile says "Empty" (caption, secondary).
 
 A slab (the Hidden layer, solid; the tray, dashed) is one tile across the
@@ -544,7 +566,7 @@ the desk's keys; focus never leaves it by Tab.
   A pick group is marked as one, the cursor's row the selected fill over it.
   A row of chips is marked as one, the cursor's chip with its own fill and
   ring. With Tuning's Mark the whole control off, only the switch, pick
-  mark, chip or knob takes a ring `s` out (PREFS-132).
+  mark or knob takes a ring `xs` out, a chip its focus ring (PREFS-132).
 - **Plates**: the cursor's zone reads primary on every layer and bold on its
   own; the cursor's tile rises (section 11); the cursor's chip takes the
   focus fill and border while the plate has focus, the selected fill and a

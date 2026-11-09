@@ -872,7 +872,7 @@ Item {
                     id: focusRing
                     readonly property Item focused: card.Window.activeFocusItem
                     readonly property Item target: prefs.opened && focused && focused !== card && !focused.ownsFocusRing && focused.width > 0 && focused.height > 0 && focusRing.onPages(focused) ? focused : null
-                    readonly property real pad: Style.space(5)
+                    readonly property real pad: Gap.s
                     property bool gliding: false
                     // Visibility lives on the clipping parent; a child's own `visible`
                     // reads false while its parent is hidden, so it cannot drive it.

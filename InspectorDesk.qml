@@ -34,7 +34,6 @@ Item {
   readonly property real beamLeft: 0
   readonly property real beamWidth: 0
   readonly property real seenTop: 0
-  readonly property real stripPad: Gap.l
   readonly property real line: 0
   readonly property var stripList: {
     var out = [];

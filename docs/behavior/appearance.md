@@ -58,11 +58,11 @@ Storage: the look lives in `bar.powerbarAppearance` of shell.json: `all` (values
 
 - **LOOK-13** The top divides by the spacing scale: 42 px at scale 1.25 gives 17 (42 / 2 / 1.25 = 16.8, rounded up). Code: roundingMax(42, 1.25) = 17.
 
-- **LOOK-14** Shape > "Borders" (stored `borders`) is on unless exactly false: islands, the floating surface, drawers and (when styled) tooltips draw the theme's popups border, or, when "Border thickness" is set, a border of that width. Code: Bar.qml borderFor.
+- **LOOK-14** Shape > "Borders" (stored `borders`) is on unless exactly false: islands, the floating surface, drawers and (when styled) tooltips draw the theme's popups border, or, when "Border width" is set, a border of that width. Code: Bar.qml borderFor.
 
-- **LOOK-15** With `borders` false no border is drawn and "Border thickness" is disabled. Unset is not false: with nothing chosen the theme's own border shows. The flat strip never draws a border. Code: Bar.qml borderFor (`powerbarIslandBorders === false` gives Border.none).
+- **LOOK-15** With `borders` false no border is drawn and "Border width" is disabled. Unset is not false: with nothing chosen the theme's own border shows. The flat strip never draws a border. Code: Bar.qml borderFor (`powerbarIslandBorders === false` gives Border.none).
 
-- **LOOK-16** Shape > "Border thickness" (stored `borderWidth`) is clamped to 0.5 to 3 px in steps of 0.5; 0 gives 0.5 ("Hairline"), 4 gives 3, a non-number reads as 1. With none chosen the theme's border width is used. Code: AppearanceModel.ranges.borderWidth; Bar.qml borderFor.
+- **LOOK-16** Shape > "Border width" (stored `borderWidth`) is clamped to 0.5 to 3 px in steps of 0.5; 0 gives 0.5 ("Hairline"), 4 gives 3, a non-number reads as 1. With none chosen the theme's border width is used. Code: AppearanceModel.ranges.borderWidth; Bar.qml borderFor.
 
 - **LOOK-17** Rounding and border settings apply the same way on a side bar: vertical islands use the same radius (capped at half the 28 px bar width) and border. Code: Bar.qml roundingFor, borderFor.
 

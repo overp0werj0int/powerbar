@@ -69,11 +69,12 @@ Item {
 
   readonly property real knobWidth: Style.space(8)
   readonly property real knobHeight: Style.space(16)
-  // The knob's ring stands this far off the knob, and a knob at the end of
-  // its travel sits on the fader's edge, so the fader's area clears the ring
-  // by xs along the rail and below it. The name needs only xs above.
-  readonly property real ringReach: Style.space(4)
-  readonly property real areaReach: ringReach + Gap.xs
+  // The knob's ring stands xs off the knob, and a knob at the end of its
+  // travel sits on the fader's edge, so the fader's area reaches s along the
+  // rail and below it, as far as a row's surface reaches into the strip's
+  // padding. The name needs only xs above.
+  readonly property real ringReach: Gap.xs
+  readonly property real areaReach: Gap.s
   // The ticks and the default's mark: one height, told apart by strength.
   readonly property real markHeight: Style.space(8)
   // The knob's centre travels between half a knob in from each end.

@@ -51,7 +51,6 @@ Item {
   readonly property real planeDistance: layout.planeDistance
   readonly property real stripGap: layout.columnGap
   // A tile's padding, for what a strip asks of its desk.
-  readonly property real stripPad: Gap.m
   readonly property var stripList: {
     var out = [];
     var kids = Array.from(plateFace.children).concat(Array.from(wideFace.children));

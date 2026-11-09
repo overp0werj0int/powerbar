@@ -82,7 +82,7 @@ Item {
     InkText {
         x: face.pad + face.columns.xs[6]
         y: face.countSeen > 0 ? Model.tiltedPlaneHeight(face.countSeen, face.tilt, face.planeDistance) : labelColumn.y + captionText.y
-        width: face.columns.widths[6] - Style.space(2)
+        width: face.columns.widths[6]
         horizontalAlignment: Text.AlignRight
         text: face.count
         role: "caption"

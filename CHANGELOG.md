@@ -2,10 +2,23 @@
 
 ## Unreleased
 
+- Every card in Preferences now has the same padding. Tiles, Look, Behavior
+  and Tuning strips and inspector strips keep controls 8 px from their edges
+  on all four sides, with text 13 px in. Strips no longer carry extra room at
+  the bottom, and a focused fader stays inside its strip's padding.
+  Border thickness is now called Border width, and Back to the camera's size
+  is now Use the camera's size, so both fit a strip on a 1512 px screen.
+- Scroll bars no longer sit in the middle of a tile's padding. They stand at
+  the rows' right end, and rows that scroll make room for them.
+- The icon picker and the dropdown list follow the same spacing scale.
+- Group icons on the Groups page are in the accent colour, as on the Layout
+  page.
+- Enter on a group on the Layout page now starts at its first card, Edit
+  group, and not at its shortcut.
 - The Look, Behavior and Tuning pages are as compact as the Layout and Groups
   pages: strips sit as close as zones do and have a tile's padding. Details
   lies on a plate of its own, a layer's gap below the strips, so its text is
-  the same size as theirs. Border thickness now fits its strip.
+  the same size as theirs. Border width now fits its strip.
 - On the Layout page with two different screens, the bar layer's widget count
   no longer runs through the Preview picker. It sits under the picker now.
 - The count on a zone's dots now sits as far right of the dots as above them,

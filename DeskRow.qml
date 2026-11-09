@@ -117,12 +117,12 @@ BorderSurface {
       border.width: row.checked ? 0 : 1
       border.color: Qt.alpha(Commons.Color.popups.text, 0.45)
       antialiasing: true
-      // The cursor's ring round the mark alone, 4 px out as the fader's
+      // The cursor's ring round the mark alone, xs out as the fader's
       // knob has it, when the row's area is not marked.
       Rectangle {
         visible: row.activeFocus && !row.marksRow
         anchors.centerIn: parent
-        width: parent.width + Style.space(8)
+        width: parent.width + 2 * Gap.xs
         height: width
         radius: width / 2
         color: "transparent"
@@ -171,8 +171,8 @@ BorderSurface {
       Rectangle {
         visible: row.activeFocus && !row.marksRow
         anchors.centerIn: parent
-        width: parent.width + Style.space(8)
-        height: parent.height + Style.space(8)
+        width: parent.width + 2 * Gap.xs
+        height: parent.height + 2 * Gap.xs
         radius: toggle.rounded ? height / 2 : Style.space(4)
         color: "transparent"
         border.width: 1

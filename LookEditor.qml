@@ -230,7 +230,7 @@ DeskPage {
       },
       Fader {
         readonly property real themeWidth: look.bar ? Border.top(look.bar.themeIslandBorder) / Style.space(1) : 1
-        label: "Border thickness"
+        label: "Border width"
         minimum: look.preferences.ranges.borderWidth.min
         maximum: look.preferences.ranges.borderWidth.max
         stepSize: look.preferences.ranges.borderWidth.step
@@ -400,7 +400,7 @@ DeskPage {
     caption: look.preferences.notchMode ? "Black, like the camera" : "The camera's size"
     DeskRow {
       action: true
-      label: "Back to the camera's size"
+      label: "Use the camera's size"
       caption: notchStrip.notch ? "Measured " + notchStrip.notch.housing + " \u00d7 " + notchStrip.notch.detectedHeight + " px" : ""
       spaceHint: "Put both back"
       enabled: notchStrip.sized
@@ -414,7 +414,7 @@ DeskPage {
         maximum: look.preferences.ranges.notchWidth.max
         stepSize: look.preferences.ranges.notchWidth.step
         defaultValue: notchStrip.notch ? notchStrip.notch.housing : 191
-        defaultLabel: "Back to the camera's size"
+        defaultLabel: "Use the camera's size"
         value: notchStrip.notch ? notchStrip.notch.width : (look.preferences.options.notchWidth || 191)
         animate: look.preferences.motion
         onEdited: function (v) {
@@ -428,7 +428,7 @@ DeskPage {
         maximum: look.preferences.ranges.notchHeight.max
         stepSize: look.preferences.ranges.notchHeight.step
         defaultValue: notchStrip.notch ? notchStrip.notch.detectedHeight : 32
-        defaultLabel: "Back to the camera's size"
+        defaultLabel: "Use the camera's size"
         value: notchStrip.notch ? notchStrip.notch.height : 32
         animate: look.preferences.motion
         onEdited: function (v) {

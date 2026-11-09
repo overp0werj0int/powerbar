@@ -6,9 +6,10 @@ import "PreferencesModel.js" as Model
 
 // One strip on a desk (DeskPage; docs/behavior/preferences.md PREFS-125): a
 // Layout page tile (ZoneTile: its colour, 1 px edge, radius and 6 px slab
-// edge) with the padding its desk asks for, its title and caption a text
-// pair, then that far below its controls m apart, a footnote and its faders
-// at the bottom, one under the other (the golden spacing, PREFS-133). The
+// edge) with a tile's padding, m to a control's surface on every side, so
+// its text stands l in (PREFS-133): its title and caption a text pair, m
+// below them its controls m apart, a footnote and its faders l below those
+// at the bottom, one under the other. The
 // camera's torn cap and its shade fall over its surface where the camera's
 // column crosses it, continuing what the gaps show. The desk places it and gives every
 // strip the tallest one's height. Its lift says the cursor is in it, as a
@@ -25,7 +26,6 @@ ZoneTile {
   property alias faders: faderColumn.data
   // Set by the desk.
   property Item desk: null
-  readonly property real padding: desk ? desk.stripPad : Gap.l
   // Where its plate's top is seen.
   readonly property real seenTop: desk && parent ? desk.seenTop + parent.y : 0
   readonly property bool holdsCursor: {
@@ -53,14 +53,13 @@ ZoneTile {
         list.push(kids[j]);
     return list;
   }
-  readonly property real naturalHeight: column.implicitHeight + 2 * padding
+  readonly property real naturalHeight: column.implicitHeight + 2 * pad
   readonly property var box: desk ? desk.boxOf(strip) : null
   x: box ? box.x : 0
   y: box ? box.y : 0
   width: box ? box.width : 0
   height: box ? box.height : naturalHeight
 
-  pad: padding
   nameShown: false
   animate: !!desk && desk.animate
   lightTheme: !!desk && desk.lightTheme
@@ -116,11 +115,11 @@ ZoneTile {
 
   ColumnLayout {
     id: column
-    x: strip.padding
-    y: strip.padding
-    width: strip.width - 2 * strip.padding
-    height: Math.max(implicitHeight, strip.height - 2 * strip.padding)
-    spacing: strip.padding
+    x: Gap.l
+    y: strip.pad
+    width: strip.width - 2 * Gap.l
+    height: Math.max(implicitHeight, strip.height - 2 * strip.pad)
+    spacing: 0
     ColumnLayout {
       Layout.fillWidth: true
       spacing: Gap.xxs
@@ -141,6 +140,7 @@ ZoneTile {
     ColumnLayout {
       id: body
       Layout.fillWidth: true
+      Layout.topMargin: implicitHeight > 0 ? Gap.m : 0
       spacing: Gap.m
     }
     Item {
@@ -149,6 +149,7 @@ ZoneTile {
     InkText {
       visible: strip.footnote !== ""
       Layout.fillWidth: true
+      Layout.topMargin: Gap.m
       text: strip.footnote
       role: "caption"
       wrapMode: Text.WordWrap
@@ -160,6 +161,9 @@ ZoneTile {
       id: faderColumn
       Layout.fillWidth: true
       Layout.maximumWidth: Number.POSITIVE_INFINITY
+      Layout.topMargin: implicitHeight === 0 ? 0 : body.implicitHeight > 0 ? Gap.l : Gap.m
+      // A fader's area reaches below it; that stays out of the padding.
+      Layout.bottomMargin: visibleChildren.length > 0 ? visibleChildren[visibleChildren.length - 1].areaReach || 0 : 0
       visible: children.length > 0
       spacing: Gap.m
     }

@@ -51,6 +51,22 @@ TestCase {
     }
   }
 
+  // The padding stays empty (PREFS-133): the thumb stands at the rows' right
+  // end, and rows that scroll give up room for it.
+  function test_thumbStaysOutOfThePadding() {
+    var t = tile();
+    verify(t.overflows, "ten rows do not fit");
+    var thumb = findChild(t, "scrollThumb");
+    compare(thumb.x + thumb.width, t.width - t.pad, "at the padding's inner edge");
+    compare(t.rowWidth, t.flowWidth - Gap.s);
+    verify(t.pad + t.rowWidth + Gap.xs <= thumb.x, "clear of the rows");
+  }
+  function test_rowsKeepTheirWidthWhenAllFit() {
+    var t = tile({ count: 2 });
+    verify(!t.overflows, "two rows fit");
+    compare(t.rowWidth, t.flowWidth);
+  }
+
   function tile(props) {
     var t = createTemporaryObject(tileComponent, test, props || {});
     verify(t, "the tile builds");

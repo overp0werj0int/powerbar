@@ -2,6 +2,7 @@ import QtQuick
 import QtTest
 import Powerbar
 import qs.Commons
+import qs.Commons as Commons
 import "../../BarModel.js" as BarModel
 import "../../PreferencesModel.js" as Model
 import "../../GroupsModel.js" as GroupsModel
@@ -92,7 +93,7 @@ TestCase {
     readonly property var config: fakeBar.barConfig
     readonly property var options: BarModel.options(config)
     readonly property var entries: Model.records(config.layout, function () { return null }, false)
-    readonly property var layoutEntries: entries
+    readonly property var layoutEntries: entries.concat([{ id: "powerbar.group.g2", instanceKey: "group:g2", groupId: "g2", label: "Time", icon: "", iconFont: "", iconImage: "", iconTint: "", section: "left", mode: "shown", index: 2, endAnchored: true }])
     readonly property var trayEntries: []
     readonly property QtObject shortcuts: QtObject {
       property bool ready: true
@@ -202,6 +203,53 @@ TestCase {
     wait(50);
   }
 
+  // Page 2 draws a group's icon in the accent, as page 1 does.
+  function test_groupsFaceInTheAccent() {
+    var page = createTemporaryObject(groupsPage, prefs);
+    wait(50);
+    var face = itemWith(page, function (k) { return k.faceMode === "glyph" });
+    verify(face, "a face is on the board");
+    compare(face.color, Commons.Color.accent);
+  }
+
+  function stripsOf(root) {
+    var out = [];
+    for (var i = 0; i < root.children.length; i++) {
+      var k = root.children[i];
+      if (k.isDeskStrip === true)
+        out.push(k);
+      out = out.concat(stripsOf(k));
+    }
+    return out;
+  }
+  // A strip's padding is a tile's, on all four sides and on every desk: m to
+  // a control's surface, its text l in (PREFS-133).
+  function test_stripPadding_data() {
+    return [{ tag: "Look", page: lookPage }, { tag: "Behavior", page: behaviorPage }, { tag: "Tuning", page: tuningPage }];
+  }
+  function test_stripPadding(data) {
+    var page = createTemporaryObject(data.page, prefs);
+    wait(50);
+    var strips = stripsOf(page).filter(function (s) { return s.visible && s.controls.length });
+    verify(strips.length > 0, "the page has strips");
+    var rows = 0, bottoms = 0;
+    strips.forEach(function (strip) {
+      strip.controls.forEach(function (c) {
+        if (c.marksRow === undefined || c.trailing)
+          return;
+        rows++;
+        fuzzyCompare(c.mapToItem(strip, 0, 0).x, Gap.m, 1, strip.title + ": the row's surface on the left");
+        fuzzyCompare(strip.width - c.mapToItem(strip, c.width, 0).x, Gap.m, 1, strip.title + ": on the right");
+      });
+      if (strip.height !== strip.naturalHeight || strip.footnote !== "")
+        return;
+      var last = strip.controls[strip.controls.length - 1];
+      bottoms++;
+      fuzzyCompare(strip.height - last.mapToItem(strip, 0, last.height).y, Gap.m + (last.areaReach || 0), 1, strip.title + ": below its last control");
+    });
+    verify(rows + bottoms > 0, "something was measured");
+  }
+
   // Layout: keys on the first layer (PREFS-27).
   function layoutKeys() {
     var page = layoutEditor;
@@ -249,6 +297,17 @@ TestCase {
     tryVerify(function () { return page.inspectorFocused }, 1000, "the inspector takes the keys");
     keyClick(Qt.Key_Escape);
     verify(!page.inspecting, "esc pushes it back");
+  }
+
+  // Enter on a group starts at its first card, its Edit group (PREFS-33).
+  function test_layoutEnterOnGroupStartsAtEditGroup() {
+    var page = layoutKeys();
+    page.place({ section: "left", mode: "shown", pos: 1 });
+    compare(page.cursorRecord.groupId, "g2", "the cursor is on the Time group");
+    keyClick(Qt.Key_Return);
+    tryVerify(function () { return page.inspectorFocused }, 1000, "the inspector takes the keys");
+    compare(page.Window.activeFocusItem.label, "Edit group");
+    keyClick(Qt.Key_Escape);
   }
 
   // Layout: the pointer (PREFS-27).

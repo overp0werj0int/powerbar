@@ -108,7 +108,7 @@ Item {
     readonly property real tilePad: Gap.m
     readonly property real chipHeight: Gap.control
     readonly property real chipGap: Gap.xs
-    readonly property real nameRow: Ink.line(Ink.caption) + Gap.s
+    readonly property real nameRow: Ink.line(Ink.caption) + Gap.m
     readonly property real minPlate: Gap.xxxl
     // A clear band between the header and the first layer.
     readonly property real stackTop: Gap.xxl
@@ -1352,6 +1352,7 @@ Item {
                     section: cell.section
                     mode: cell.mode
                     pos: retainedRecord.index
+                    width: cell.flows ? editor.chipWidth : cell.rowWidth
                 }
             }
         }
@@ -1428,8 +1429,9 @@ Item {
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.margins: Gap.xl
-            // Its shortcut, what is set most, when it can have one.
-            start: shortcutRow.usable ? shortcutRow : null
+            // A widget's shortcut, what is set most, when it can have one;
+            // a group starts at its first card, Edit group.
+            start: shortcutRow.usable && !panel.isGroup ? shortcutRow : null
             escLabel: "Back to the layers"
 
             // The widget as the bar draws it, and its group.
