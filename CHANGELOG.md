@@ -1,6 +1,36 @@
 # Changelog
 
-## Unreleased
+## 0.11.0 — 2026-12-28
+
+Powerbar for the latest Omarchy, r9881. The bar shows sooner after a shell
+restart, drawers stay readable on a clear bar, and reveals keep clear of their
+neighbours.
+
+### Before you update
+
+- **Omarchy r7830 and later need 0.11.** On those builds 0.10.0 can't open the
+  hidden indicators, and third-party bar widgets lose their bar API.
+- **Restart the shell after the update**, with `omarchy restart shell`. The bar
+  runs the old code until then. From this version on, Powerbar sends a
+  notification when an update waits for that restart.
+
+### Highlights
+
+- **A quicker start.** The bar shows about a quarter sooner after a shell
+  restart (2.3 s to 1.7 s in a test desktop).
+- **Readable drawers on a clear bar.** When the bar turns its text dark for a
+  light wallpaper, or light for a dark one, drawers, menus and tooltips turn
+  their background with it.
+- **Reveals keep clear.** A hover reveal no longer runs over the zone beside
+  it. Neighbours give way, and what still doesn't fit goes on a shelf.
+- **One island round the camera.** On a notched screen the Islands style wraps
+  the camera in a single island with the camera in its middle.
+- **Tidier Preferences.** Every card has the same padding, the Look, Behavior
+  and Tuning pages are as compact as Layout and Groups, and a new Details strip
+  on Look holds the switches for how things look.
+
+<details>
+<summary>Every change in this release</summary>
 
 - Works with Omarchy r9881. The bar shows about a quarter sooner after a shell
   restart (2.3 s to 1.7 s in a test desktop). Widgets that are not on the bar
@@ -78,6 +108,8 @@
   beside them leave room, so the camera is its exact middle, and the shorter
   one keeps its widgets beside the camera.
   A standard bar is 36 px thick there, to keep a band under the camera.
+
+</details>
 
 ## 0.10.0 — 2026-11-04
 
