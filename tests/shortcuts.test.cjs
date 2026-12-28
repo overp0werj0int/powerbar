@@ -102,6 +102,9 @@ test("Omarchy's newer panel binds, { panel = id }, read as the older command one
     { keys: 'SUPER + CTRL + V', description: 'Clipboard manager', id: 'omarchy.clipboard', origin: 'omarchy' }
   ]);
   assert.equal(d.positions.length, 9);
+  // Since r9881 the positions are named the same way.
+  const named = m.parseDefaults(lua.replace('"omarchy-shell -q shell togglePanelAt right " .. panel', '{ panel_at = "right:" .. panel }'));
+  assert.deepEqual(plain(named), plain(d));
 });
 
 test('hyprctl binds parse into comparable records, code: keys included', () => {

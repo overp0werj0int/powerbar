@@ -38,7 +38,7 @@ Item {
     { value: "emoji", label: "Emoji" }, { value: "own", label: "Your own" }
   ]
   readonly property real cellSize: Style.space(38)
-  readonly property int columns: Math.max(1, Math.floor((grid.width + Style.space(2)) / (cellSize + Style.space(2))))
+  readonly property int columns: Math.max(1, Math.floor((grid.width + Gap.xxs) / (cellSize + Gap.xxs)))
   readonly property var hints: source === "own"
     ? [{ keys: "←→", label: "Colour" }, { keys: "enter", label: "Use it" }, { keys: "tab shift+tab", label: "Source" }, { keys: "esc", label: "Close" }]
     : [{ keys: "enter", label: "Choose" }, { keys: "tab shift+tab", label: "Source" },
@@ -248,10 +248,10 @@ Item {
   BorderSurface {
     id: card
     readonly property point at: picker.anchorItem && picker.opened ? picker.anchorItem.mapToItem(picker, 0, picker.anchorItem.height + Style.space(6)) : Qt.point(0, 0)
-    x: Math.max(Style.space(8), Math.min(picker.width - width - Style.space(8), at.x))
-    y: Math.max(Style.space(8), Math.min(picker.height - height - Style.space(8), at.y))
-    width: Math.min(picker.width - Style.space(16), Style.space(488))
-    height: Math.min(picker.height - Style.space(16), Style.space(520))
+    x: Math.max(Gap.m, Math.min(picker.width - width - Gap.m, at.x))
+    y: Math.max(Gap.m, Math.min(picker.height - height - Gap.m, at.y))
+    width: Math.min(picker.width - 2 * Gap.m, Style.space(488))
+    height: Math.min(picker.height - 2 * Gap.m, Style.space(520))
     radius: Style.cornerRadius
     color: Commons.Color.popups.background
     borderSpec: Border.surfaceSpec("popups", "border", Commons.Color.popups.border, Math.max(1, Style.space(1)))
@@ -265,12 +265,12 @@ Item {
 
     ColumnLayout {
       anchors.fill: parent
-      anchors.margins: Style.space(10)
-      spacing: Style.space(6)
+      anchors.margins: Gap.l
+      spacing: Gap.m
 
       RowLayout {
         Layout.fillWidth: true
-        spacing: Style.space(10)
+        spacing: Gap.m
         TextField {
           id: field
           Layout.fillWidth: true
@@ -345,12 +345,12 @@ Item {
           id: rowItem
           required property var modelData
           width: grid.width
-          height: modelData.header ? Style.space(26) : picker.cellSize + Style.space(2)
+          height: modelData.header ? Style.space(26) : picker.cellSize + Gap.xxs
           GrayText {
             visible: !!rowItem.modelData.header
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: Style.space(4)
-            x: Style.space(2)
+            anchors.bottomMargin: Gap.xs
+            x: Gap.xxs
             text: rowItem.modelData.header.toUpperCase()
             textFormat: Text.PlainText
             color: Qt.darker(Commons.Color.popups.text, 1.4)
@@ -360,7 +360,7 @@ Item {
             font.letterSpacing: 0.6
           }
           Row {
-            spacing: Style.space(2)
+            spacing: Gap.xxs
             Repeater {
               model: rowItem.modelData.items
               BorderSurface {
@@ -378,7 +378,7 @@ Item {
                   : picker.isCurrent(icon) ? Border.flat(Qt.alpha(Commons.Color.popups.text, 0.5), 1) : Border.none()
                 HoverHandler { id: cellHover; onHoveredChanged: if (hovered) picker.cursor = cell.modelData.at }
                 GrayText {
-                  x: cell.pasted ? Style.space(10) : (parent.width - width) / 2
+                  x: cell.pasted ? Gap.m : (parent.width - width) / 2
                   anchors.verticalCenter: parent.verticalCenter
                   text: cell.icon.glyph
                   textFormat: Text.PlainText
@@ -408,7 +408,7 @@ Item {
         }
         GrayText {
           anchors.centerIn: parent
-          width: parent.width - Style.space(40)
+          width: parent.width - 2 * Gap.xl
           visible: picker.offered.length === 0
           text: picker.query.trim() ? "No icons match “" + picker.query.trim() + "”. Try a simpler word, or paste a glyph or emoji." : "No icons here."
           textFormat: Text.PlainText
@@ -425,7 +425,7 @@ Item {
         visible: picker.source === "own"
         Layout.fillWidth: true
         Layout.fillHeight: true
-        spacing: Style.space(10)
+        spacing: Gap.m
         BorderSurface {
           Layout.fillWidth: true
           Layout.preferredHeight: Style.space(170)
@@ -435,8 +435,8 @@ Item {
           DropArea { id: ownDrop; anchors.fill: parent }
           ColumnLayout {
             anchors.centerIn: parent
-            width: parent.width - Style.space(40)
-            spacing: Style.space(4)
+            width: parent.width - 2 * Gap.xl
+            spacing: Gap.xxs
             GrayText {
               textFormat: Text.PlainText
               Layout.alignment: Qt.AlignHCenter
@@ -481,13 +481,13 @@ Item {
         RowLayout {
           visible: !!picker.own
           Layout.fillWidth: true
-          spacing: Style.space(12)
+          spacing: Gap.l
           Island {
             group: picker.group && picker.own ? Object.assign({}, picker.group, { iconImage: picker.own.path, iconTint: picker.tint === "own" ? "own" : undefined }) : null
           }
           ColumnLayout {
             Layout.fillWidth: true
-            spacing: Style.space(4)
+            spacing: Gap.xxs
             GrayText {
               text: picker.own ? picker.own.name : ""
               textFormat: Text.PlainText
@@ -527,8 +527,8 @@ Item {
       Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Qt.alpha(Commons.Color.popups.text, 0.1) }
       RowLayout {
         Layout.fillWidth: true
-        Layout.preferredHeight: picker.bar ? picker.bar.barSizeFor(false) + Style.space(4) : Style.space(40)
-        spacing: Style.space(12)
+        Layout.preferredHeight: picker.bar ? picker.bar.barSizeFor(false) + 2 * Gap.xxs : Style.space(40)
+        spacing: Gap.l
         visible: picker.source !== "own"
         Island {
           group: picker.group && picker.current ? Object.assign({}, picker.group, { icon: picker.current.glyph,
@@ -536,7 +536,7 @@ Item {
         }
         ColumnLayout {
           Layout.fillWidth: true
-          spacing: Style.space(1)
+          spacing: Gap.xxs
           GrayText {
             text: picker.current ? picker.current.name : "Nothing under the cursor"
             textFormat: Text.PlainText

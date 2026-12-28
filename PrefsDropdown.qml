@@ -131,14 +131,14 @@ Item {
         Popup {
             id: popup
             x: 0
-            y: -height - Style.spacing.xxs
+            y: -height - Gap.xs
             width: trigger.width
-            implicitHeight: Math.min(root.options.length * Gap.control + Math.max(0, root.options.length - 1) * Style.spacing.labelGap + Style.spacing.xxs, Gap.control * 8 + 7 * Style.spacing.labelGap + Style.spacing.xxs)
-            padding: Style.spacing.hairline
-            leftPadding: Border.left(root.popupBorderSpec) + Style.spacing.hairline
-            rightPadding: Border.right(root.popupBorderSpec) + Style.spacing.hairline
-            topPadding: Border.top(root.popupBorderSpec) + Style.spacing.hairline
-            bottomPadding: Border.bottom(root.popupBorderSpec) + Style.spacing.hairline
+            implicitHeight: topPadding + bottomPadding + Math.min(root.options.length * Gap.control + Math.max(0, root.options.length - 1) * Gap.xs, Gap.control * 8 + 7 * Gap.xs)
+            padding: Gap.xs
+            leftPadding: Border.left(root.popupBorderSpec) + Gap.xs
+            rightPadding: Border.right(root.popupBorderSpec) + Gap.xs
+            topPadding: Border.top(root.popupBorderSpec) + Gap.xs
+            bottomPadding: Border.bottom(root.popupBorderSpec) + Gap.xs
             focus: true
 
             background: BorderSurface {
@@ -153,7 +153,7 @@ Item {
             }
             contentItem: ListView {
                 id: optionList
-                spacing: Style.spacing.labelGap
+                spacing: Gap.xs
 
                 Keys.priority: Keys.BeforeItem
                 Keys.onPressed: function (event) {

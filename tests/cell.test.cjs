@@ -102,6 +102,21 @@ test('widths grow at once and shrink only after the hold', () => {
   h = cell.hold(60, 46, 1000, 8000, 0, 32);
   assert.deepEqual([h.value, h.shrinkAt], [60, 9000]);
 });
+test('a count sits as far right of the dots as above them, midway to the bar edge', () => {
+  const size = { width: 12, height: 12 };
+  const off = (box, across) => {
+    const b = cell.dotBadge(box, across, 4, size);
+    return [b.x + 6 - box.width / 2, box.height / 2 - b.y - 6];
+  };
+  assert.deepEqual(off({ width: 60, height: 36 }, 36), [10, 10]);
+  assert.deepEqual(off({ width: 60, height: 44 }, 44), [12, 12]);
+  assert.deepEqual(off({ width: 31, height: 36 }, 36), [10, 10]);
+  assert.deepEqual(off({ width: 60, height: 26 }, 26), [6, 6]);
+  assert.deepEqual(off({ width: 36, height: 60 }, 36), [10, 10]);
+  const one = cell.dotBadge({ width: 31, height: 36 }, 36, 4, size);
+  assert.deepEqual(cell.dotBadge({ width: 31, height: 36 }, 36, 4, { width: 17, height: 12 }), one);
+});
+
 test('badges ride the corner and stay inside the island', () => {
   const b = cell.badge({ x: 3, y: 3, width: 20, height: 20, radius: 10 }, { width: 26, height: 26 }, { width: 12, height: 12 });
   assert.ok(b.x + 12 <= 25 && b.y >= 1);
@@ -194,4 +209,6 @@ test('a highlight in a rounded outer corner nests in it, the gap kept to the cur
   assert.equal(cell.nestedCorners({ x: 40, y: 7, width: 20, height: 20 }, arcs, 3).tl, 3);
   assert.equal(cell.nestedCorners({ x: 7, y: 7, width: 16, height: 16 }, [{ corner: 'tl', x: 4, y: 4, r: 30 }], 3).tl, 8);
   assert.deepEqual(cell.nestedCorners({ x: 7, y: 7, width: 20, height: 20 }, [], 3), { tl: 3, tr: 3, bl: 3, br: 3 });
+  // A flat bar's corner is the screen's: the arc at the window's corner, its whole radius.
+  assert.equal(cell.nestedCorners({ x: 3, y: 3, width: 40, height: 26 }, [{ corner: 'tl', x: 0, y: 0, r: 20 }], 0).tl, 13);
 });

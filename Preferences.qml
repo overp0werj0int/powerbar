@@ -98,10 +98,27 @@ Item {
     }
     // A page in the pages' strip: as large as the strip, shown while it is
     // the page or slides out, and told how far it is off its place.
+    // Loaded by file name, not as a type: naming one would compile every page
+    // each time the shell starts.
     component PageSlot: Loader {
         id: slot
         property int page: 0
         property Item strip: null
+        property string file: ""
+        property bool wanted: false
+        // The Layout page, which the others are built from.
+        property Item layout: null
+        onWantedChanged: {
+            if (!wanted)
+                source = "";
+            else
+                setSource(file, layout ? {
+                    preferences: prefs,
+                    layout: layout
+                } : {
+                    preferences: prefs
+                });
+        }
         width: strip ? strip.width : 0
         height: strip ? strip.height : 0
         x: strip ? strip.offsetOf(page) : 0
@@ -872,7 +889,7 @@ Item {
                     id: focusRing
                     readonly property Item focused: card.Window.activeFocusItem
                     readonly property Item target: prefs.opened && focused && focused !== card && !focused.ownsFocusRing && focused.width > 0 && focused.height > 0 && focusRing.onPages(focused) ? focused : null
-                    readonly property real pad: Style.space(5)
+                    readonly property real pad: Gap.s
                     property bool gliding: false
                     // Visibility lives on the clipping parent; a child's own `visible`
                     // reads false while its parent is hidden, so it cannot drive it.
@@ -1170,24 +1187,16 @@ Item {
                         id: layoutPage
                         page: 0
                         strip: pages
-                        active: prefs.pagesLoaded
-                        sourceComponent: Component {
-                            LayoutEditor {
-                                preferences: prefs
-                            }
-                        }
+                        file: "LayoutEditor.qml"
+                        wanted: prefs.pagesLoaded
                     }
                     PageSlot {
                         id: groupsPage
                         page: 1
                         strip: pages
-                        active: prefs.pagesLoaded && !!layoutPage.item
-                        sourceComponent: Component {
-                            GroupsEditor {
-                                preferences: prefs
-                                layout: layoutPage.item
-                            }
-                        }
+                        layout: layoutPage.item
+                        file: "GroupsEditor.qml"
+                        wanted: prefs.pagesLoaded && !!layout
                         onLoaded: if (prefs.pendingGroupId) {
                             item.selectedId = prefs.pendingGroupId;
                             prefs.pendingGroupId = "";
@@ -1200,38 +1209,26 @@ Item {
                         id: lookPage
                         page: 2
                         strip: pages
-                        active: prefs.pagesLoaded && !!layoutPage.item
-                        sourceComponent: Component {
-                            LookEditor {
-                                preferences: prefs
-                                layout: layoutPage.item
-                            }
-                        }
+                        layout: layoutPage.item
+                        file: "LookEditor.qml"
+                        wanted: prefs.pagesLoaded && !!layout
                     }
                     PageSlot {
                         id: behaviorPage
                         page: 3
                         strip: pages
-                        active: prefs.pagesLoaded && !!layoutPage.item
-                        sourceComponent: Component {
-                            BehaviorEditor {
-                                preferences: prefs
-                                layout: layoutPage.item
-                            }
-                        }
+                        layout: layoutPage.item
+                        file: "BehaviorEditor.qml"
+                        wanted: prefs.pagesLoaded && !!layout
                     }
                     // The Tuning page, only with `powerbarTuning` on (PREFS-132).
                     PageSlot {
                         id: tuningPage
                         page: 4
                         strip: pages
-                        active: prefs.pagesLoaded && !!layoutPage.item && prefs.options.tuning === true
-                        sourceComponent: Component {
-                            TuningEditor {
-                                preferences: prefs
-                                layout: layoutPage.item
-                            }
-                        }
+                        layout: layoutPage.item
+                        file: "TuningEditor.qml"
+                        wanted: prefs.pagesLoaded && !!layout && prefs.options.tuning === true
                     }
                 }
 

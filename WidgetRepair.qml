@@ -2,18 +2,24 @@ import QtQuick
 import Quickshell.Io
 import "BarModel.js" as BarModel
 
-// Gives widgets back their component when Omarchy's registry copy has lost it.
+// Gives the bar's widgets a component when Omarchy's registry copy has none.
 // The shell hands a full bar a copy of its widget registry. A copy taken while
 // the shell reloads its widgets (switching the bar does) lists widgets whose
 // component is already destroyed, and nothing refreshes it until the shell
-// registers another widget, so they stay placeholders. Each time the bar is
-// handed a copy or the copy changes, sync() loads every such widget from its
-// own plugin, the file the shell loads it from (BarModel.widgetEntryPath).
+// registers another widget, so they stay placeholders. And since r9881 the
+// shell compiles only the widgets shell.json places: one just put on the bar
+// has no component until that edit is saved. Each time the bar is handed a
+// copy, the copy changes or the bar's widgets do, sync() loads every such
+// widget from its own plugin, the file the shell loads it from
+// (BarModel.widgetEntryPath). Widgets not on the bar are left uncompiled.
 QtObject {
   id: repair
 
   property var registry: null
   onRegistryChanged: sync()
+  // The ids of the widgets on the bar.
+  property var placed: []
+  onPlacedChanged: sync()
   property Connections registryWatch: Connections {
     target: repair.registry
     ignoreUnknownSignals: true
@@ -53,7 +59,7 @@ QtObject {
       if (BarModel.keepRepaired(repaired[id], widgets[id])) next[id] = repaired[id]
       else dropped.push(repaired[id].component)
     }
-    var stale = BarModel.staleWidgetIds(widgets)
+    var stale = BarModel.staleWidgetIds(widgets, placed)
     for (var i = 0; i < stale.length; i++) {
       var staleId = stale[i]
       if (next[staleId]) continue
@@ -74,8 +80,8 @@ QtObject {
     }
     if (loaded.length || dropped.length) repaired = next
     if (JSON.stringify(lost) !== JSON.stringify(failed)) failed = lost
-    if (loaded.length) console.info("powerbar: the shell's widget registry lost the component of "
-      + loaded.join(", ") + "; loaded them from their plugins")
+    if (loaded.length) console.info("powerbar: the shell's widget registry has no component for "
+      + loaded.join(", ") + "; loaded from their plugins")
     for (var lostId in lost) console.warn("powerbar: " + lostId + " has no component and could not be loaded (" + lost[lostId] + ")")
     // A slot moves to its new component in the bindings this change runs;
     // the old one goes after them.
@@ -112,7 +118,7 @@ QtObject {
   // For `powerbar status`.
   function report() {
     var widgets = registry && registry.widgets || {}
-    return { widgets: Object.keys(widgets).length, stale: BarModel.staleWidgetIds(widgets),
+    return { widgets: Object.keys(widgets).length, stale: BarModel.staleWidgetIds(widgets, placed),
       repaired: Object.keys(repaired).sort(), failed: failed }
   }
 }

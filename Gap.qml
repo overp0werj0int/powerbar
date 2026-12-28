@@ -12,14 +12,17 @@ Singleton {
   // Siblings in one group (pick rows, chips, rows in a zone, keys of a combo);
   // a control's vertical padding.
   readonly property int xs: Style.space(3)
-  // Inside a control: its side padding, keycap ↔ word, zone name ↔ its rows.
+  // Inside a control: its side padding, keycap ↔ word; how far a highlight
+  // reaches past text.
   readonly property int s: Style.space(5)
-  // Controls and fields in a strip or an inspector column; tile padding;
-  // dot or icon ↔ label.
+  // Controls and fields in a strip or an inspector column; a card's padding,
+  // tile or strip, to a control's surface; heading ↔ what is under it; dot or
+  // icon ↔ label.
   readonly property int m: Style.space(8)
-  // A strip's padding and blocks; zone ↔ zone; a hairline's room each side.
+  // A card's text from its sides (m and a control's s); body ↔ faders; strip
+  // ↔ strip, zone ↔ zone; a hairline's room each side.
   readonly property int l: Style.space(13)
-  // Strip ↔ strip, layer ↔ layer, card and inspector padding.
+  // Layer ↔ layer, card and inspector padding.
   readonly property int xl: Style.space(21)
   // Header ↔ desk or plates; page title ↔ tabs.
   readonly property int xxl: Style.space(34)

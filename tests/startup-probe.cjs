@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const repo = path.resolve(__dirname, '..');
-const bar = fs.readFileSync(path.join(repo, 'Bar.qml'), 'utf8');
+const slot = fs.readFileSync(path.join(repo, 'ModuleSlot.qml'), 'utf8');
 const editor = fs.readFileSync(path.join(repo, 'LayoutEditor.qml'), 'utf8');
 function block(source, marker) {
   const start = source.indexOf(marker);
@@ -16,7 +16,7 @@ function block(source, marker) {
   }
   return source.slice(start, end + 1);
 }
-const badge = block(bar, 'Rectangle {\n      id: cellBadge').replaceAll('Style.', 'fixtureStyle.').replaceAll('Commons.Color.', 'fixturePalette.');
+const badge = block(slot, 'Rectangle {\n    id: cellBadge').replaceAll('Style.', 'fixtureStyle.').replaceAll('Commons.Color.', 'fixturePalette.');
 const cells = block(editor, 'readonly property var cellEntries:');
 const members = block(editor, 'function members(');
 const dir = path.resolve(process.argv[2] || '/tmp/powerbar-startup-probe');

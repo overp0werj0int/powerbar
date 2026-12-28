@@ -33,6 +33,12 @@
 const fs = require("fs")
 const path = require("path")
 
+// omarchy-theme-set, and the compiled program it runs since r9881, whose paths
+// are looked for as text in it.
+const THEME_SET = ["bin/omarchy-theme-set", "/usr/bin/omarchy-theme-core"]
+const RUNS_CORE = "exec omarchy-theme-core set \"$@\""
+const CORE_STATE = [RUNS_CORE, ".local/state/omarchy/current"]
+const CORE_THEMES = [RUNS_CORE, "/omarchy/themes"]
 const CONTRACT = [
   ["shell/shell.qml", "if (\"shell\" in target) target.shell = shell.pluginShellFor(manifest)", "no shell facade: config writes and inline widget updates stop"],
   ["shell/shell.qml", "if (\"manifest\" in target) target.manifest = shell.publicPluginManifest(manifest)", "`status`/`build` lose the id and version"],
@@ -53,6 +59,7 @@ const CONTRACT = [
   ["shell/services/PluginBarWidgetRegistryApi.qml", "property var widgets: ({})", "slots get no component; WidgetRepair never fires"],
   ["shell/services/PluginBarWidgetRegistryApi.qml", "property int revision: 0", "Preferences stops refreshing on rescan"],
   ["shell/services/PluginBarWidgetRegistryApi.qml", "function metadataFor(id) {", "first-party detection and widget names"],
+  ["shell/shell.qml", "active: !shell.pluginReloading && shell.activeBarId !== shell.defaultBarId", "a plugin update no longer rebuilds the bar, so the restart notice (INTEG-160) never fires"],
   ["shell/shell.qml", "widgets: shell.publicBarWidgetSnapshot(),", "the stale copy WidgetRepair works around"],
   ["shell/shell.qml", "widgetApi.widgets = shell.publicBarWidgetSnapshot()", "WidgetRepair's refresh trigger"],
   ["shell/shell.qml", "metadata: JSON.parse(JSON.stringify(entry.metadata || {}))", "stale detection needs the {component, metadata} shape"],
@@ -60,8 +67,10 @@ const CONTRACT = [
   ["shell/shell.qml", "firstParty: !!manifest.__isFirstParty", "first-party widgets get the facade instead of the bar"],
   ["shell/shell.qml", "displayName: meta.displayName || manifest.name,", "widget names fall back to ids"],
   ["shell/services/PluginRegistry.qml", "var ep = manifest.entryPoints ? manifest.entryPoints[kind] : null", "WidgetRepair can't resolve entry QML (BarModel.js)"],
-  ["shell/services/PluginRegistry.qml", "if (value.indexOf(\"..\") !== -1) return false", "BarModel.js isSafeEntryPoint copy drifts"],
-  ["shell/services/PluginRegistry.qml", "-name manifest.json -o -name '*.manifest.json'", "WidgetRepair misses sibling manifests"],
+  ["shell/services/PluginRegistry.qml", ["if (value.indexOf(\"..\") !== -1) return false",
+    "if (value.indexOf(\"..\") !== -1 || value.indexOf(\"\\\\\") !== -1) return false"], "BarModel.js isSafeEntryPoint copy drifts"],
+  [["shell/services/PluginRegistry.qml", "shell/services/scan-plugins"], ["-name manifest.json -o -name '*.manifest.json'",
+    "$e2 eq 'manifest.json' || $e2 =~ /\\.manifest\\.json$/"], "WidgetRepair misses sibling manifests"],
   ["shell/shell.qml", "api.barHidden = Qt.binding(function() { return shell.bar ? shell.bar.barHidden === true : false })", "bar-state facade reads Powerbar's barHidden"],
   ["shell/shell.qml", "api.barSize = Qt.binding(function() { return shell.bar ? Math.max(0, shell.bar.barSize || 0) : 0 })", "bar-state facade reads Powerbar's barSize"],
   ["shell/shell.qml", "api.fontFamily = Qt.binding(function() { return shell.bar ? String(shell.bar.fontFamily || \"\") : \"\" })", "bar-state facade reads Powerbar's fontFamily"],
@@ -85,7 +94,13 @@ const CONTRACT = [
     "property color foreground: bar ? bar.barForeground : Commons.Color.foreground"], "widget colours (barForeground)"],
   ["shell/Ui/BarWidget.qml", "? bar.moduleWidgets(moduleName) : [root]", "multi-monitor widget sync"],
   ["shell/Ui/Panel.qml", "return bar.switchPanelFrom(root, direction)", "left/right panel switching"],
-  ["shell/plugins/panels/clock/Panel.qml", "root.bar.setCenterHoverRevealSuppressed(value)", "centre reveal fights an open clock panel"],
+  ["shell/plugins/bar/widgets/Indicators.qml", [
+    "(bar && bar.centerSectionRevealHeld === true && bar.centerHoverRevealSuppressed !== true)",
+    ["property bool indicatorAreaHovered: false", "property bool indicatorItemHovered: false",
+      "property bool hoverRevealHeld: false", "objectName: \"hiddenBlockZone\""],
+    ["property bool indicatorAreaHovered: false", "readonly property bool indicatorItemHovered: hoveredIndicatorItems.length > 0",
+      "property bool hoverRevealHeld: false", "objectName: \"hiddenBlockZone\""]],
+    "the indicators stop following the bar's centre reveal (IndicatorReveal): the fit leaves a gap or their hover zone covers a neighbour"],
   ["shell/plugins/panels/clock/Panel.qml", "root.bar.shell.updateEntryInline(root.moduleName, entry)", "clock inline state stops saving"],
   ["shell/Ui/KeyboardPanel.qml", "root.bar.targetBelongsToWindow(target, root.anchorWindow)", "outside-click detection"],
   ["shell/Ui/KeyboardPanel.qml", "bar.requestPopout(coordinatorKey)", "one popout at a time"],
@@ -96,7 +111,7 @@ const CONTRACT = [
   ["shell/Ui/Panel.qml", "function closeForPopoutSwitch() {", "panel switches animate as full closes"],
   ["shell/Ui/KeyboardPanel.qml", "readonly property point cardOrigin: {", "popup gap compensation; panels at the wrong distance"],
   ["shell/Ui/KeyboardPanel.qml", "readonly property real barH: anchorWindow ? anchorWindow.height : 0", "popup gap compensation"],
-  ["shell/Ui/KeyboardPanel.qml", ["y = barH + gap", "y = barThickness + gap"], "popup gap compensation; panels open over the bar or off it"],
+  ["shell/Ui/KeyboardPanel.qml", ["y = barH + gap", "y = barThickness + gap", "screenH - barThickness - drawnHeight - gap : barThickness + gap"], "popup gap compensation; panels open over the bar or off it"],
   ["shell/Ui/KeyboardPanel.qml", "readonly property var anchorWindow: anchorItem ? anchorItem.QsWindow.window : null", "popup gap compensation"],
   ["shell/Ui/KeyboardPanel.qml", "property int gap: Style.gapsOut", "panel offset (Powerbar binds gap)"],
   ["shell/Ui/KeyboardPanel.qml", "readonly property string barPos: bar ? bar.position : \"top\"", "popupStatus"],
@@ -125,7 +140,8 @@ const CONTRACT = [
   ["shell/Commons/Util.qml", "function parseModuleJson(raw) {", "custom command modules show nothing"],
   ["shell/Commons/Util.qml", "function fileUrl(path) {", "custom QML modules fail to load"],
   ["shell/Commons/Util.qml", "function clamp(value, min, max) {", "bar-move maths"],
-  ["shell/Commons/Util.qml", "Quickshell.execDetached([\"bash\", \"-lc\", command])", "bar.run: toggles, custom onClick"],
+  ["shell/Commons/Util.qml", ["Quickshell.execDetached([\"bash\", \"-lc\", command])",
+    "Quickshell.execDetached(childEnvPrefix().concat([\"bash\", \"-lc\", command]))"], "bar.run: toggles, custom onClick"],
   ["shell/Commons/Border.qml", "function surfaceSpec(section, token, fallbackColor, fallbackWidth, alphaKey) {", "island and tooltip borders"],
   ["shell/Commons/Border.qml", "function controlSpec(state, foreground, accent, urgent) {", "focus rings"],
   ["shell/Commons/Border.qml", "function flat(color, width) {", "outlines"],
@@ -143,12 +159,13 @@ const CONTRACT = [
     "the bar background keys moved (transparent, then background with glassy: Bar.qml setBackground, syncGlass)"],
   ["bin/omarchy-bar", "commit \"$NORMALIZE | .bar.position = \\$position\" --arg position \"$position\"", "the bar.position key moved"],
   ["bin/omarchy-bar", "commit \"$NORMALIZE | .bar.id = \\$plugin\" --arg plugin \"$plugin\"", "how Powerbar becomes the active bar"],
-  ["bin/omarchy-theme-set", ["echo \"$THEME_NAME\" >\"$HOME/.local/state/omarchy/current/theme.name\"",
-    ["CURRENT_THEME_NAME_PATH=\"$HOME/.local/state/omarchy/current/theme.name\"", "echo \"$THEME_NAME\" >\"$CURRENT_THEME_NAME_PATH\""]], "per-theme appearance scopes"],
-  ["bin/omarchy-theme-set", "CURRENT_THEME_PATH=\"$HOME/.local/state/omarchy/current/theme\"", "theme powerbar.toml not read"],
-  ["bin/omarchy-theme-set", "CURRENT_BACKGROUND_LINK=\"$HOME/.local/state/omarchy/current/background\"", "Preferences wallpaper blank"],
-  ["bin/omarchy-theme-set", "OMARCHY_THEMES_PATH=\"$OMARCHY_PATH/themes\"", "theme pruning skipped"],
-  ["bin/omarchy-theme-set", "USER_THEMES_PATH=\"$HOME/.config/omarchy/themes\"", "theme pruning skipped"],
+  [THEME_SET, ["echo \"$THEME_NAME\" >\"$HOME/.local/state/omarchy/current/theme.name\"",
+    ["CURRENT_THEME_NAME_PATH=\"$HOME/.local/state/omarchy/current/theme.name\"", "echo \"$THEME_NAME\" >\"$CURRENT_THEME_NAME_PATH\""],
+    CORE_STATE.concat("theme.name")], "per-theme appearance scopes"],
+  [THEME_SET, ["CURRENT_THEME_PATH=\"$HOME/.local/state/omarchy/current/theme\"", CORE_STATE], "theme powerbar.toml not read"],
+  [THEME_SET, ["CURRENT_BACKGROUND_LINK=\"$HOME/.local/state/omarchy/current/background\"", CORE_STATE], "Preferences wallpaper blank"],
+  [THEME_SET, ["OMARCHY_THEMES_PATH=\"$OMARCHY_PATH/themes\"", CORE_THEMES], "theme pruning skipped"],
+  [THEME_SET, ["USER_THEMES_PATH=\"$HOME/.config/omarchy/themes\"", CORE_THEMES], "theme pruning skipped"],
   ["shell/plugins/emojis/emojis.json", "[{\"e\":\"", "icon picker emoji tab empty"],
   ["shell/plugins/menu/BarWidget.qml", "fontFamily: \"omarchy\"", "Omarchy logo glyphs (OmarchyIcons.js)"],
   ["default/hypr/bindings/utilities.lua", "o.bind_toggle(\"SUPER + SHIFT + SPACE\", \"Toggle top bar\", \"bar\")", "held-key reveal falls back to any modifier"],
@@ -159,7 +176,7 @@ const CONTRACT = [
     "o.bind(\"SUPER + CTRL + A\", \"Audio\", { panel = \"omarchy.audio\" })"], "Omarchy's widget shortcuts not read (ShortcutModel.parseDefaults)"],
   ["default/hypr/bindings/utilities.lua", "for panel = 1, 9 do", "positional panel shortcuts not read"],
   ["default/hypr/bindings/utilities.lua", "\"SUPER + CTRL + code:\" .. tostring(panel + 9),", "positional panel shortcuts not read"],
-  ["default/hypr/bindings/utilities.lua", "\"omarchy-shell -q shell togglePanelAt right \" .. panel", "positional panel shortcuts not read"],
+  ["default/hypr/bindings/utilities.lua", ["\"omarchy-shell -q shell togglePanelAt right \" .. panel", "{ panel_at = \"right:\" .. panel }"], "positional panel shortcuts not read"],
   ["default/hypr/bindings/utilities.lua", "hl.dsp.exec_cmd(", "binds written with exec_cmd not parsed"],
   ["config/omarchy/shell.json", ["\"centerAnchor\": \"omarchy.clock\",", "\"centerEnd\": ["], "default anchor (its key, or the centre sections SectionsModel folds)"],
   ["shell/Commons/Util.qml", ["readonly property var barSections: [\"left\", \"centerBegin\", \"center\", \"centerEnd\", \"right\", \"tray\"]",
@@ -191,7 +208,13 @@ const REQUIRED = { PluginBarApi: ["pluginId", "moduleName"] }
 const FACADE_UNFILLED = {
   traySectionDragActive: "Omarchy's tray section; Powerbar has none, so it stays false",
   traySectionPopoutOpen: "Omarchy's tray section; Powerbar has none, so it stays false",
+  _popoutAlignOf: "Omarchy's bar pins an end section's panels to the screen's edge; Powerbar's stay centred under their icon",
+  popoutAlignOf: "as _popoutAlignOf",
 }
+// Facade members Powerbar fills only on an Omarchy whose facade has them
+// (Bar.qml checks first): older ones, and those since r9881.
+const FACADE_LEGACY = ["centerSectionRevealHeld", "_centerHoverRevealSuppressed", "_setCenterHoverRevealSuppressed",
+  "barHidden", "sessionLocked"]
 // Facade members only a facade has: Powerbar's own bar, handed to Omarchy's
 // widgets, needs no copy of them.
 const FACADE_ONLY = ["pluginId", "moduleName", "foreignPopoutMarker"]
@@ -202,7 +225,7 @@ const failures = []
 const files = new Map()
 function read(rel) {
   if (!files.has(rel)) {
-    try { files.set(rel, fs.readFileSync(path.join(OMARCHY, rel), "utf8")) } catch (e) { files.set(rel, null) }
+    try { files.set(rel, fs.readFileSync(path.resolve(OMARCHY, rel), "utf8")) } catch (e) { files.set(rel, null) }
   }
   return files.get(rel)
 }
@@ -211,8 +234,11 @@ function drift(rel, what, breaks) { failures.push(`contract drift: ${rel}: ${wha
 // 1. Literal lines. A check may list alternatives, oldest Omarchy first, that
 // Powerbar handles alike: one holding is enough. An alternative that is itself
 // a list needs every line in it.
-for (const [rel, literal, breaks] of CONTRACT) {
-  const text = read(rel)
+// A line that moved to another file names both: either may hold it.
+for (const [where, literal, breaks] of CONTRACT) {
+  const places = Array.isArray(where) ? where : [where]
+  const rel = places.join(" or ")
+  const text = places.some((p) => read(p) !== null) ? places.map((p) => read(p) || "").join("\n") : null
   const options = (Array.isArray(literal) ? literal : [literal]).map((o) => (Array.isArray(o) ? o : [o]))
   if (text === null) drift(rel, "the file is gone", breaks)
   else if (!options.some((lines) => lines.every((l) => text.includes(l))))
@@ -290,7 +316,7 @@ if (facadeText !== null) {
     mirrored++
     if (m.kind === "required" && !created.includes(m.name))
       drift(facadeRel, `required property ${m.name}`, "Bar.qml pluginBarApiFor does not set it: no third-party widget gets a bar")
-    else if (m.callback && !filled.has(m.name))
+    else if (m.callback && !filled.has(m.name) && !FACADE_UNFILLED[m.name])
       drift(facadeRel, `callback ${m.name}`, `Bar.qml pluginBarApiFor does not fill it: what it backs does nothing for third-party widgets`)
     else if (m.kind === "property" && !m.callback && !filled.has(m.name) && !FACADE_UNFILLED[m.name])
       drift(facadeRel, `property ${m.name}`, "Bar.qml bindPluginBarApi or PluginApiSync never sets it: third-party widgets read its default")
@@ -298,7 +324,7 @@ if (facadeText !== null) {
     const own = m.kind === "function" ? new RegExp(`^  function ${m.name}\\s*\\(`, "m") : new RegExp(`^  (readonly )?property \\S+ ${m.name}\\b`, "m")
     if (!own.test(ownBar)) drift(facadeRel, `${m.kind === "function" ? "function" : "property"} ${m.name}`, `Powerbar's bar (Bar.qml) has no ${m.name} for Omarchy's own widgets`)
   }
-  for (const name of filled) if (!names.includes(name))
+  for (const name of filled) if (!names.includes(name) && !FACADE_LEGACY.includes(name))
     drift(facadeRel, `no ${name}`, `Bar.qml or PluginApiSync.qml still fills ${name}: remove it, or the facade's replacement takes its place`)
 }
 

@@ -1,5 +1,116 @@
 # Changelog
 
+## 0.11.0 — 2026-12-28
+
+Powerbar for the latest Omarchy, r9881. The bar shows sooner after a shell
+restart, drawers stay readable on a clear bar, and reveals keep clear of their
+neighbours.
+
+### Before you update
+
+- **Omarchy r7830 and later need 0.11.** On those builds 0.10.0 can't open the
+  hidden indicators, and third-party bar widgets lose their bar API.
+- **Restart the shell after the update**, with `omarchy restart shell`. The bar
+  runs the old code until then. From this version on, Powerbar sends a
+  notification when an update waits for that restart.
+
+### Highlights
+
+- **A quicker start.** The bar shows about a quarter sooner after a shell
+  restart (2.3 s to 1.7 s in a test desktop).
+- **Readable drawers on a clear bar.** When the bar turns its text dark for a
+  light wallpaper, or light for a dark one, drawers, menus and tooltips turn
+  their background with it.
+- **Reveals keep clear.** A hover reveal no longer runs over the zone beside
+  it. Neighbours give way, and what still doesn't fit goes on a shelf.
+- **One island round the camera.** On a notched screen the Islands style wraps
+  the camera in a single island with the camera in its middle.
+- **Tidier Preferences.** Every card has the same padding, the Look, Behavior
+  and Tuning pages are as compact as Layout and Groups, and a new Details strip
+  on Look holds the switches for how things look.
+
+<details>
+<summary>Every change in this release</summary>
+
+- Works with Omarchy r9881. The bar shows about a quarter sooner after a shell
+  restart (2.3 s to 1.7 s in a test desktop). Widgets that are not on the bar
+  and Preferences pages that are not open are no longer compiled at start, and
+  the bar's code is split into files that compile faster. The first time you
+  open Preferences takes about 0.15 s longer.
+- A clear bar on a wallpaper too busy for any text colour keeps its surface,
+  so its text stays readable.
+- Icons in drawers and menus are readable when a clear bar turns its text dark
+  for a light wallpaper (or light for a dark one). Drawers, menus and tooltips
+  now turn their background with it.
+- Super+Ctrl+1 to 9 show again as the widgets' shortcuts, and count panels on
+  the focused monitor's bar.
+- Panels of third-party widgets take the panel text colour, and those widgets
+  can tell when the bar is hidden or the screen is locked.
+- Omarchy's restart cover waits for the bar to be drawn.
+- Works with Omarchy r7830, which moved the indicators' reveal into the
+  widget. The hidden indicators open again with the centre hover and keyboard
+  mode, with no empty gap left where they would show, and hovering a
+  neighbour no longer opens them. Third-party bar widgets get their bar API
+  again; it failed with `Cannot assign to non-existent property
+  "centerSectionRevealHeld"`.
+- Every card in Preferences now has the same padding. Tiles, Look, Behavior
+  and Tuning strips and inspector strips keep controls 8 px from their edges
+  on all four sides, with text 13 px in. Strips no longer carry extra room at
+  the bottom, and a focused fader stays inside its strip's padding.
+  Border thickness is now called Border width, and Back to the camera's size
+  is now Use the camera's size, so both fit a strip on a 1512 px screen.
+- Scroll bars no longer sit in the middle of a tile's padding. They stand at
+  the rows' right end, and rows that scroll make room for them.
+- The icon picker and the dropdown list follow the same spacing scale.
+- Group icons on the Groups page are in the accent colour, as on the Layout
+  page.
+- Enter on a group on the Layout page now starts at its first card, Edit
+  group, and not at its shortcut.
+- The Look, Behavior and Tuning pages are as compact as the Layout and Groups
+  pages: strips sit as close as zones do and have a tile's padding. Details
+  lies on a plate of its own, a layer's gap below the strips, so its text is
+  the same size as theirs. Border width now fits its strip.
+- On the Layout page with two different screens, the bar layer's widget count
+  no longer runs through the Preview picker. It sits under the picker now.
+- The count on a zone's dots now sits as far right of the dots as above them,
+  midway to the bar's edge, on every bar size and style. It used to follow the
+  highlight's corner, so it drifted away on taller bars and a flat large bar
+  cut it off at the top of the screen.
+- Readable over windows, Animations, Pages in perspective and Count on the
+  dots moved from the Behavior page to the Look page, in a new Details strip
+  across the bottom of the plate. Their settings keep their names and values.
+- After `omarchy plugin update`, the bar keeps running the old code until the
+  shell restarts. Powerbar now says so in a notification, and the README's
+  Update section says to run `omarchy restart shell`.
+- `omarchy-shell powerbar build` reports the code the shell really runs. It
+  used to report the new files after an update. Its new `restartNeeded` field
+  tells you when an update waits for that restart.
+- Highlights in a flat bar's corners follow the screen's rounded corners, as
+  they do on the other styles. Islands now nest there too: a scope error kept
+  them from it, and warned in the shell log, on a notched screen.
+- A hover reveal no longer runs over the zone beside it when that zone can't
+  give enough room, as on a side bar with long Workspaces. The widgets next to
+  the reveal give way too, and the hovered icon stays under the pointer. They
+  leave no dots of their own, so only the zone beside it shows dots. When
+  nothing else can give way, that zone hides until the pointer leaves.
+- Hovering the indicators no longer sometimes folds widgets and slides the
+  centre, in place of the neighbours giving way.
+- Moving the bar to another edge while a reveal is open no longer leaves the
+  centre where it sat on the old edge. On a notched screen it used to cover the
+  camera until the reveal ended.
+- A zone too long to expand fully in the bar now shows what fits, and the rest
+  goes on a shelf at its dots, once its neighbours have given way.
+- In keyboard mode the indicators reveal their icons while the cursor is on
+  them, not from the moment it enters the Center zone until the mode ends. The
+  arrows now reach every widget in order, including those that gave way.
+- On a notched screen the Islands style has one island round the camera, in
+  place of one on each side. Its arms are as long as each other while the zones
+  beside them leave room, so the camera is its exact middle, and the shorter
+  one keeps its widgets beside the camera.
+  A standard bar is 36 px thick there, to keep a band under the camera.
+
+</details>
+
 ## 0.10.0 — 2026-11-04
 
 Five zones, new ways to keep widgets out of the way, and a Preferences window

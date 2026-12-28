@@ -30,6 +30,17 @@ bug, which gets a test and a fix).
 - Each file ends with **Doc drift** (places README.md or `docs/design/`
   disagree with the code) and **Open questions**.
 
+## Where the bar's code is
+
+`Bar.qml` holds the bar's state and functions. Its parts are files of their
+own (`BarPanel.qml`, `ModuleSlot.qml`, `ModuleList.qml`, `CenterModules.qml`,
+`FoldHandle.qml`, …) and read that state through `Bar.qml`'s ids (`root`). A
+`Code:` note that names `Bar.qml` and one of these parts means its file.
+
+Keep them apart: Qt compiles QML from source on every shell start, and the
+time grows faster than a file's length (one 7,500-line `Bar.qml` took 660 ms,
+the same code in 20 files 240 ms).
+
 ## Keeping it true
 
 A change to what the user sees or can do updates its entry here in the same

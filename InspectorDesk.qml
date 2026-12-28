@@ -43,14 +43,14 @@ Item {
         out.push(kids[i]);
     return out;
   }
-  readonly property var boxes: DeskModel.stripBoxes(width, stripList.length, Gap.l)
-  readonly property real stripHeight: {
-    var h = 0;
-    stripList.forEach(function (s) {
-      h = Math.max(h, s.naturalHeight);
-    });
-    return Math.ceil(h);
-  }
+  readonly property var plateLayout: DeskModel.plateBoxes(width, stripList.map(function (s) {
+    return {
+      wide: false,
+      height: s.naturalHeight
+    };
+  }), Gap.l)
+  readonly property var boxes: plateLayout.boxes
+  readonly property real stripHeight: plateLayout.rowHeight
   function boxOf(strip) {
     var i = stripList.indexOf(strip);
     return i >= 0 && boxes[i] ? boxes[i] : null;

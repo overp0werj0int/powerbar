@@ -166,11 +166,13 @@ test('powerbar writes only a bar config that names it as the bar', () => {
   assert.equal(barModel.ownsBarConfig({ id: 'p0werj0int.powerbar' }, ''), false);
 });
 
-test('stale widgets are the registry entries without a component', () => {
+test('stale widgets are the ones on the bar whose registry entry has no component', () => {
   const live = {};
-  const ids = barModel.staleWidgetIds({ b: { component: null, metadata: {} }, a: { metadata: {} }, c: { component: live } });
+  const widgets = { b: { component: null, metadata: {} }, a: { metadata: {} }, c: { component: live }, off: { component: null, metadata: {} } };
+  const ids = barModel.staleWidgetIds(widgets, ['b', 'c', 'a', 'b', 'unknown']);
   assert.deepEqual([...ids], ['a', 'b']);
-  assert.deepEqual([...barModel.staleWidgetIds(null)], []);
+  assert.deepEqual([...barModel.staleWidgetIds(widgets, [])], []);
+  assert.deepEqual([...barModel.staleWidgetIds(null, ['a'])], []);
 });
 
 test('a stale widget is found through its manifest, inside its own folder', () => {
@@ -182,7 +184,7 @@ test('a stale widget is found through its manifest, inside its own folder', () =
   assert.equal(barModel.widgetEntryPath('x.clock', '/p', '{not json').error, 'manifest unreadable');
   assert.equal(barModel.widgetEntryPath('x.clock', '/p', '').error, 'manifest unreadable');
   assert.equal(barModel.widgetEntryPath('x.clock', '/p', manifest({ id: 'other' })).error, 'manifest is for other');
-  for (const bad of ['../evil.qml', '/abs.qml', '', 7])
+  for (const bad of ['../evil.qml', '/abs.qml', '', 7, 'ui\\W.qml', 'W\n.qml'])
     assert.equal(barModel.widgetEntryPath('x.clock', '/p', manifest({ entryPoints: { barWidget: bad } })).error, 'no barWidget entry point', String(bad));
   assert.equal(barModel.widgetEntryPath('x.clock', '/p', manifest({ entryPoints: { overlay: 'O.qml' } })).error, 'no barWidget entry point');
 });

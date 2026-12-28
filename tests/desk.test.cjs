@@ -20,6 +20,21 @@ test('strips share the plate equally, 12 px apart', () => {
   assert.deepEqual(plain(model.stripBoxes(1380, 0, 12)), []);
 });
 
+test('a wide strip runs across its own plate, the others side by side on theirs', () => {
+  const strips = [{ height: 90.5 }, { height: 120 }, { wide: true, height: 60.2 }];
+  const plate = plain(model.plateBoxes(1000, strips, 20));
+  assert.deepEqual(plate.boxes, [
+    { x: 0, y: 0, width: 490, height: 120 },
+    { x: 510, y: 0, width: 490, height: 120 },
+    { x: 0, y: 0, width: 1000, height: 61 },
+  ]);
+  assert.deepEqual([plate.rowHeight, plate.wideHeight], [120, 61]);
+  const two = plain(model.plateBoxes(1000, [{ wide: true, height: 60 }, { wide: true, height: 40 }], 20));
+  assert.deepEqual(two.boxes.map((b) => b.y), [0, 80]);
+  assert.equal(two.wideHeight, 120);
+  assert.deepEqual([plain(model.plateBoxes(1000, [], 20)).rowHeight, plain(model.plateBoxes(1000, [], 20)).wideHeight], [0, 0]);
+});
+
 test('j and k go to the control below or above, then on to the next strip', () => {
   assert.deepEqual(plain(model.vertical(look, at(1, 0, 0), 1)), at(1, 1, 0));
   assert.deepEqual(plain(model.vertical(look, at(1, 1, 0), 1)), at(1, 2, 0), 'onto a fader: j/k are never the control\'s');

@@ -13,7 +13,7 @@ mkdir -p "$DIR/qs/Commons" "$DIR/Powerbar"
 ln -s "$OMARCHY/shell/Ui" "$DIR/qs/"
 ln -s "$OMARCHY"/shell/Commons/* "$DIR/qs/Commons/"
 rm "$DIR/qs/Commons/qmldir"
-{ echo "module qs.Commons"; grep -E "^singleton (Border|Color|Style|Util) " "$OMARCHY/shell/Commons/qmldir"; } >"$DIR/qs/Commons/qmldir"
+{ echo "module qs.Commons"; grep -E "^singleton (Border|Color|Shadow|Style|Util) " "$OMARCHY/shell/Commons/qmldir"; } >"$DIR/qs/Commons/qmldir"
 ln -s "$ROOT"/*.qml "$ROOT"/*.js "$ROOT"/*.json "$ROOT/shaders" "$DIR/Powerbar/"
 {
   echo "module Powerbar"
