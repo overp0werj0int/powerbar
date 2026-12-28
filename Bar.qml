@@ -1029,8 +1029,13 @@ Item {
   readonly property var foregroundPair: AppearanceModel.textPair(themeForeground, themeContrastForeground)
   // Over a transparent bar (Omarchy's `bar.transparent`), the colour Omarchy
   // reads from the wallpaper, as its own bar does.
-  property color barForeground: notchMode ? foregroundPair.light : textOn(useTransparentForeground && AppearanceModel.wallpaperText(mainSurfaceColor.a, foregroundChoice)
-    ? transparentForeground : themeForeground)
+  readonly property bool wallpaperInk: !notchMode && useTransparentForeground && AppearanceModel.wallpaperText(mainSurfaceColor.a, foregroundChoice)
+  property color barForeground: notchMode ? foregroundPair.light : textOn(wallpaperInk ? transparentForeground : themeForeground)
+  // Whether the wallpaper turned the ink to the theme's other text colour:
+  // drawers, menus and tooltips then turn their surface too (LOOK-156).
+  readonly property bool inkFlipped: AppearanceModel.inkFlipped(wallpaperInk ? colorHex(transparentForeground) : "", colorHex(themeForeground))
+  // Text Powerbar draws on those surfaces, `themeColor` in the theme's own.
+  function overlayInk(themeColor) { return inkFlipped ? barForeground : textOn(themeColor) }
   // The chosen colour, or `themeColor` (the theme's own for that place) when
   // the choice is the theme's.
   function textOn(themeColor) {
@@ -2118,7 +2123,7 @@ Item {
   }
   // Drawers always lie over windows, and so does a bar that autohides; those
   // surfaces keep a readable minimum opacity (AppearanceModel.overlayOpacity).
-  readonly property color overlaySurfaceColor: Qt.alpha(background, AppearanceModel.overlayOpacity(surfaceEffects))
+  readonly property color overlaySurfaceColor: Qt.alpha(inkFlipped ? themeForeground : background, AppearanceModel.overlayOpacity(surfaceEffects))
   readonly property color mainSurfaceColor: notchMode ? "black" : surfaceColorFor(surfaceEffects)
   function surfaceColorFor(effects) {
     return Qt.alpha(background, AppearanceModel.barOpacity(effects, autoHide, transparent, glassy))

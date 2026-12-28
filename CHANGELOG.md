@@ -9,6 +9,9 @@
   open Preferences takes about 0.15 s longer.
 - A clear bar on a wallpaper too busy for any text colour keeps its surface,
   so its text stays readable.
+- Icons in drawers and menus are readable when a clear bar turns its text dark
+  for a light wallpaper (or light for a dark one). Drawers, menus and tooltips
+  now turn their background with it.
 - Super+Ctrl+1 to 9 show again as the widgets' shortcuts, and count panels on
   the focused monitor's bar.
 - Panels of third-party widgets take the panel text colour, and those widgets

@@ -144,6 +144,15 @@ function highlightAlpha(base, surfaceAlpha, clear) {
 function wallpaperText(surfaceAlpha, choice) {
   return surfaceAlpha === 0 && (choice || "theme") === "theme"
 }
+// Whether the wallpaper turned the bar's ink away from the theme's text.
+// Widgets draw in the bar's one ink wherever they are shown, so the surfaces
+// Powerbar lays over the desktop (drawers, menus, the key legend, tooltips)
+// then take the colour the ink left.
+// wallpaperInk, themeText: "#rrggbb"; wallpaperInk "" while the ink is the
+// theme's.
+function inkFlipped(wallpaperInk, themeText) {
+  return !!wallpaperInk && String(wallpaperInk).toLowerCase() !== String(themeText).toLowerCase()
+}
 // The settings each Preferences tile returns to the theme's values, with the
 // legacy per-surface keys the bar still reads as fallbacks.
 function legacyKeys(names) {
