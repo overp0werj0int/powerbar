@@ -245,6 +245,11 @@ test('Omarchy\'s transparent clears the bar, not its readable minimum over windo
   assert.equal(model.wallpaperText(0, 'dark'), false);
   assert.equal(model.wallpaperText(0.5, 'theme'), false);
 });
+test('surfaces over the desktop flip with the ink the wallpaper turned', () => {
+  assert.equal(model.inkFlipped('#1D2023', '#dedede'), true, "the theme's dark on a light wallpaper");
+  assert.equal(model.inkFlipped('#DEDEDE', '#dedede'), false, "the theme's own text");
+  assert.equal(model.inkFlipped('', '#dedede'), false, 'the bar is not clear');
+});
 test('Omarchy\'s bar background: background wins, transparent is the older form', () => {
   assert.equal(model.barBackground({}), 'opaque');
   assert.equal(model.barBackground({ transparent: true }), 'none');

@@ -282,7 +282,7 @@ layout of 37 entries, CPU ms):
 
 | Change | Why |
 | --- | --- |
-| Preferences builds its pages (Layout, Groups, Bar) the first time it opens, then keeps them (`Preferences.qml` `pagesLoaded`, page Loaders). A group asked for before its page exists is selected as it loads (`selectGroup`). | All three pages were built at startup for a window nobody had opened. |
+| Preferences builds its pages (Layout, Groups, Bar) the first time it opens, then keeps them (`Preferences.qml` `pagesLoaded`, page Loaders; loaded by file name, so they are not compiled before that either). A group asked for before its page exists is selected as it loads (`selectGroup`). | All three pages were built at startup for a window nobody had opened. |
 | Widget faces captured in one run are published once, 100 ms after the last (`Bar.qml` `pendingFaces`, `facePublish`). | 5 s after start about 40 captures each reassigned `widgetFaces`, and the closed Layout editor redid its work each time. |
 | A slot's ink measurements, cell placement and the island border return the same object when the values are the same (`measureKept`, `kept()`, `borderKept`); the hidden placeholder's tooltip is not computed. | A value change re-lays the label out in several steps; a step that measures what the last did no longer re-runs the cell, hold and zone fit. |
 

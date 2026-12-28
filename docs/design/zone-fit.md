@@ -89,7 +89,7 @@ bar** (`bar.powerbarOnDemand: "inline"`). The Managed visibility is labelled
   they light with the selected fill while targeted. Resting 400 ms on them
   opens the zone (inline expansion, or the drawer), which holds while the drag
   runs; a drop beside a widget the expansion shows keeps the widget On demand.
-- **Count badge.** General > Count on the dots (`powerbarDotsBadge`, on by
+- **Count badge.** Look > Details > Count on the dots (`powerbarDotsBadge`, on by
   default) shows or hides the count on the drawer handle and the yield
   markers; the handle's tooltip keeps the count either way.
 - **Groups keep their place.** A group sits before its anchor entry, so moving

@@ -69,7 +69,7 @@ Item {
     property bool nameShown: true
     property bool nameActive: false
     property bool nameBold: false
-    property real nameRow: Ink.line(Ink.caption) + Gap.s
+    property real nameRow: Ink.line(Ink.caption) + Gap.m
     // A note while it holds nothing.
     property string emptyText: ""
     property bool emptyShown: false
@@ -79,7 +79,7 @@ Item {
     // bottom, its rows (perRow to a row, chipHeight tall, `spacing` apart,
     // flowWidth wide) and how bright the thumb is.
     property real viewTop: pad + nameRow
-    property real viewBottom: Style.space(2)
+    property real viewBottom: pad
     property real chipHeight: Gap.control
     property real spacing: Gap.xs
     property real flowWidth: Math.max(1, width - 2 * pad)
@@ -109,7 +109,7 @@ Item {
         antialiasing: true
         color: Ink.slabEdge(cell.lightTheme)
     }
-    BorderSurface {
+    RectangleSurface {
         id: well
         anchors.fill: parent
         antialiasing: true
@@ -196,15 +196,18 @@ Item {
     }
     // The rows, in a window that scrolls when the tile has more rows than
     // its layer gives it (PREFS-106). The window reaches a little above the
-    // first row and past the rows' sides, so a raised row is not cut; a thin
-    // thumb at the tile's right edge shows where it is, and the tile's colour
-    // fades over the rows cut at its edges.
+    // first row and past the rows' sides, so a raised row is not cut. A thin
+    // thumb shows where it is, and the tile's colour fades over the rows cut
+    // at its edges. The padding stays empty: the thumb stands inside it, at
+    // the rows' right end, and scrolling rows give up s for it (xs and the
+    // thumb's xxs).
     readonly property real rowStep: chipHeight + spacing
-    readonly property real room: Style.space(10)
+    readonly property real room: Gap.m
     readonly property real viewHeight: Math.max(0, cell.height - viewTop - viewBottom)
     readonly property real contentHeight: chipFlow.implicitHeight
     readonly property real maxScroll: Math.max(0, contentHeight - viewHeight)
     readonly property bool overflows: maxScroll > 0.5
+    readonly property real rowWidth: flowWidth - (overflows ? Gap.s : 0)
     property real scroll: 0
     Behavior on scroll {
         enabled: cell.animate
@@ -280,14 +283,14 @@ Item {
     }
     Item {
         id: viewport
-        x: cell.pad - Style.space(4)
+        x: cell.pad - Gap.s
         y: cell.viewTop - cell.room
-        width: cell.width - 2 * cell.pad + 2 * Style.space(4)
+        width: cell.width - 2 * cell.pad + 2 * Gap.s
         height: cell.viewHeight + cell.room
         clip: true
         Flow {
             id: chipFlow
-            x: Style.space(4)
+            x: Gap.s
             y: cell.room - cell.scroll
             width: cell.flowWidth
             spacing: cell.spacing
@@ -299,7 +302,7 @@ Item {
             visible: cell.scroll > 0.5
             z: 2
             width: parent.width
-            height: cell.room + Style.space(10)
+            height: 2 * cell.room
             gradient: Gradient {
                 GradientStop {
                     position: 0
@@ -320,7 +323,7 @@ Item {
             z: 2
             y: parent.height - height
             width: parent.width
-            height: Style.space(14)
+            height: Gap.l
             gradient: Gradient {
                 GradientStop {
                     position: 0
@@ -334,10 +337,11 @@ Item {
         }
     }
     Rectangle {
+        objectName: "scrollThumb"
         visible: cell.overflows
-        x: cell.width - cell.pad + Style.space(3)
+        x: cell.pad + cell.flowWidth - width
         y: cell.viewTop + (cell.contentHeight > 0 ? cell.scroll / cell.contentHeight * cell.viewHeight : 0)
-        width: Style.spaceReal(1.5)
+        width: Gap.xxs
         height: Math.max(Style.space(16), cell.viewHeight * cell.viewHeight / Math.max(1, cell.contentHeight))
         radius: width / 2
         antialiasing: true

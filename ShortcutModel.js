@@ -105,7 +105,7 @@ function parseBinds(text) {
 // Shortcuts to widgets already in Hyprland's config files: binds that run
 // `omarchy-shell shell toggle <id>` or, since Omarchy routes panels through
 // its own global shortcuts, name `{ panel = "<id>" }` (by id), and the ranges that run
-// `togglePanelAt <section> N` (by position). origin: "omarchy" for Omarchy's
+// `togglePanelAt <section> N` or name `{ panel_at = "<section>:N" }` (by position). origin: "omarchy" for Omarchy's
 // defaults, "config" for the user's own files. → { widgets: [{ keys,
 // description, id, origin }], positions: [{ section, n, keys }] }.
 function parseDefaults(lua, origin) {
@@ -117,10 +117,10 @@ function parseDefaults(lua, origin) {
     if (keys) widgets.push({ keys: keys, description: m[2] || "", id: m[3] || m[4], origin: origin || "omarchy" })
   }
   // for panel = 1, 9 do o.bind("SUPER + CTRL + code:" .. tostring(panel + 9), ..., "... togglePanelAt right " .. panel)
-  var range = /for\s+(\w+)\s*=\s*(\d+)\s*,\s*(\d+)\s+do[\s\S]*?"([^"]*?)code:"\s*\.\.\s*tostring\(\s*\1\s*\+\s*(\d+)\s*\)[\s\S]*?togglePanelAt\s+(\w+)\s+"\s*\.\.\s*\1/g
+  var range = /for\s+(\w+)\s*=\s*(\d+)\s*,\s*(\d+)\s+do[\s\S]*?"([^"]*?)code:"\s*\.\.\s*tostring\(\s*\1\s*\+\s*(\d+)\s*\)[\s\S]*?(?:togglePanelAt\s+(\w+)\s+|panel_at\s*=\s*"(\w+):)"\s*\.\.\s*\1/g
   while ((m = range.exec(text))) {
     for (var n = Number(m[2]); n <= Number(m[3]); n++)
-      positions.push({ section: m[6], n: n, keys: normalize(m[4] + "code:" + (n + Number(m[5]))) })
+      positions.push({ section: m[6] || m[7], n: n, keys: normalize(m[4] + "code:" + (n + Number(m[5]))) })
   }
   return { widgets: widgets, positions: positions }
 }

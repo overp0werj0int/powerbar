@@ -272,12 +272,11 @@ lists the keys for whatever has focus):
   (Flat, Floating, Islands, and Notch on a MacBook, and the screen edge),
   Size (large bar, spacing), Shape, Surface, Shadow and, on a notched
   screen, Notch (the camera's width and height). Numbers are faders that
-  lie along a strip's bottom. In the Notch style, what can't apply there
-  gives way to what does.
+  lie along a strip's bottom. A Details strip runs under them all: readable
+  over windows, animations, pages in perspective and the count on the dots.
+  In the Notch style, what can't apply there gives way to what does.
 - **Behavior**: the same plate with Comes and goes (autohide, show on widget
-  activity, readable over windows, animations, pages in perspective), On
-  demand (drawer, shelf, in the bar or menu, and the count on the dots) and
-  Keyboard (the mode's shortcuts and its key legend). Changes on both pages
+  activity), On demand (drawer, shelf, in the bar or menu) and Keyboard (the mode's shortcuts and its key legend). Changes on both pages
   show on the bar as you make them.
 
 | Where | Keys |

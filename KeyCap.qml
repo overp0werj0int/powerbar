@@ -8,10 +8,10 @@ BorderSurface {
   id: cap
   property string text: ""
   property color foreground: Commons.Color.popups.text
-  implicitWidth: Math.max(implicitHeight, label.implicitWidth + Style.space(10))
+  implicitWidth: Math.max(implicitHeight, label.implicitWidth + 2 * Gap.s)
   // From the font, not the text: arrows come from a fallback font with a
   // taller line, and caps of one row must share one height.
-  implicitHeight: Math.ceil(metrics.height) + Style.space(4)
+  implicitHeight: Math.ceil(metrics.height) + 2 * Gap.xxs
   radius: Round.small
   color: Qt.alpha(foreground, 0.07)
   borderSpec: Border.flat(Qt.alpha(foreground, 0.22), 1)

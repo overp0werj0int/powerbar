@@ -900,7 +900,7 @@ Item {
     vertical: drawer.stripVertical
     cellAlong: drawer.namedMenu ? drawer.tokens.thickness : (drawer.bar.barDragSource ? drawer.bar.barDragSource.cellLength : drawer.tokens.cell)
     cellAcross: drawer.namedMenu ? drawer.menuRowWidth : drawer.tokens.thickness
-    ink: drawer.namedMenu && !drawer.notchColours ? drawer.bar.textOn(Commons.Color.menu.text) : drawer.bar.barForeground
+    ink: drawer.namedMenu && !drawer.notchColours ? drawer.bar.overlayInk(Commons.Color.menu.text) : drawer.bar.barForeground
   }
   // A shelf running on past its bar surface's end: the fillets that curve up
   // from its top edge into that end (ShelfModel.outline ups). They stand
@@ -1229,7 +1229,7 @@ Item {
         textFormat: Text.PlainText
         text: mount.title
         // On the notch's black, the bar's own light text.
-        color: drawer.barColours ? drawer.bar.barForeground : drawer.bar.textOn(drawer.namedMenu ? Commons.Color.menu.text : Commons.Color.popups.text)
+        color: drawer.barColours ? drawer.bar.barForeground : drawer.bar.overlayInk(drawer.namedMenu ? Commons.Color.menu.text : Commons.Color.popups.text)
         font.family: drawer.namedMenu ? Style.font.menuFamily : Style.font.family
         font.pixelSize: Style.font.bodySmall
         // Names end one air before the row's end, or before a trailing value.

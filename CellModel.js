@@ -154,6 +154,21 @@ function hold(held, target, now, holdMs, shrinkAt, snap) {
   return { value: held, shrinkAt: shrinkAt > 0 ? shrinkAt : now + holdMs }
 }
 
+// A count on a zone's dots, read from the dots themselves: as far right of
+// the dot as above it, midway between the dot and the bar's edge, so the pair
+// sits the same on every bar. A short bar brings it in on both axes, 1 px
+// off the edge; a wider count keeps its left end, clear of the dot, and grows
+// to the right.
+//   cell      { width, height }, the dot at its centre
+//   across    the bar's thickness: the cell's height, or width on a side bar
+//   dot       the dot's diameter
+//   size      { width, height } of the badge
+function dotBadge(cell, across, dot, size) {
+  var balanced = dot / 2 + Math.max(0, (across / 2 - dot / 2 - size.height) / 2) + size.height / 2
+  var off = Math.max(0, Math.min(balanced, across / 2 - 1 - size.height / 2))
+  return { x: cell.width / 2 + off - size.height / 2, y: cell.height / 2 - off - size.height / 2 }
+}
+
 // Compound thumbs: one per click target, nested at the track's curve.
 function thumb(k, pitch, rounding) {
   var side = Math.min(k.thickness, Math.max(1, pitch - 1))

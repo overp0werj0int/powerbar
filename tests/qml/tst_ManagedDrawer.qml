@@ -88,7 +88,7 @@ Item {
     function groupSlots() { return [] }
     function slotName(slot) { return slot ? slot.displayName : "" }
     function ev() {}
-    function textOn(c) { return c }
+    function overlayInk(c) { return c }
     function metricsOf() { return { extent: 38, tokens: drawerTokens, thickness: drawerTokens.thickness, highlightRadius: 6 } }
     function edgeSpill() { return 0 }
     function dragSurfaceForDrawer(d) { return "managed:" + d.zone }

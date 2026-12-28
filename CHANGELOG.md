@@ -2,6 +2,53 @@
 
 ## Unreleased
 
+- Works with Omarchy r9881. The bar shows about a quarter sooner after a shell
+  restart (2.3 s to 1.7 s in a test desktop). Widgets that are not on the bar
+  and Preferences pages that are not open are no longer compiled at start, and
+  the bar's code is split into files that compile faster. The first time you
+  open Preferences takes about 0.15 s longer.
+- A clear bar on a wallpaper too busy for any text colour keeps its surface,
+  so its text stays readable.
+- Icons in drawers and menus are readable when a clear bar turns its text dark
+  for a light wallpaper (or light for a dark one). Drawers, menus and tooltips
+  now turn their background with it.
+- Super+Ctrl+1 to 9 show again as the widgets' shortcuts, and count panels on
+  the focused monitor's bar.
+- Panels of third-party widgets take the panel text colour, and those widgets
+  can tell when the bar is hidden or the screen is locked.
+- Omarchy's restart cover waits for the bar to be drawn.
+- Works with Omarchy r7830, which moved the indicators' reveal into the
+  widget. The hidden indicators open again with the centre hover and keyboard
+  mode, with no empty gap left where they would show, and hovering a
+  neighbour no longer opens them. Third-party bar widgets get their bar API
+  again; it failed with `Cannot assign to non-existent property
+  "centerSectionRevealHeld"`.
+- Every card in Preferences now has the same padding. Tiles, Look, Behavior
+  and Tuning strips and inspector strips keep controls 8 px from their edges
+  on all four sides, with text 13 px in. Strips no longer carry extra room at
+  the bottom, and a focused fader stays inside its strip's padding.
+  Border thickness is now called Border width, and Back to the camera's size
+  is now Use the camera's size, so both fit a strip on a 1512 px screen.
+- Scroll bars no longer sit in the middle of a tile's padding. They stand at
+  the rows' right end, and rows that scroll make room for them.
+- The icon picker and the dropdown list follow the same spacing scale.
+- Group icons on the Groups page are in the accent colour, as on the Layout
+  page.
+- Enter on a group on the Layout page now starts at its first card, Edit
+  group, and not at its shortcut.
+- The Look, Behavior and Tuning pages are as compact as the Layout and Groups
+  pages: strips sit as close as zones do and have a tile's padding. Details
+  lies on a plate of its own, a layer's gap below the strips, so its text is
+  the same size as theirs. Border width now fits its strip.
+- On the Layout page with two different screens, the bar layer's widget count
+  no longer runs through the Preview picker. It sits under the picker now.
+- The count on a zone's dots now sits as far right of the dots as above them,
+  midway to the bar's edge, on every bar size and style. It used to follow the
+  highlight's corner, so it drifted away on taller bars and a flat large bar
+  cut it off at the top of the screen.
+- Readable over windows, Animations, Pages in perspective and Count on the
+  dots moved from the Behavior page to the Look page, in a new Details strip
+  across the bottom of the plate. Their settings keep their names and values.
 - After `omarchy plugin update`, the bar keeps running the old code until the
   shell restarts. Powerbar now says so in a notification, and the README's
   Update section says to run `omarchy restart shell`.

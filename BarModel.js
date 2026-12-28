@@ -66,11 +66,13 @@ function ownsBarConfig(config, barId) {
 // widget registry. A copy taken while the shell reloads its widgets, as it
 // does when the bar is switched, can list widgets whose component is already
 // destroyed; nothing refreshes it until the shell registers another widget.
+// Since r9881 a widget that shell.json does not place has none either.
 
-// The widgets in a registry copy with no component left. Sorted ids.
-function staleWidgetIds(widgets) {
+// The widgets on the bar (placed: their ids) that a registry copy lists
+// without a component. Sorted ids.
+function staleWidgetIds(widgets, placed) {
   var ids = []
-  for (var id in widgets || {}) if (widgets[id] && !widgets[id].component) ids.push(id)
+  for (var id of placed || []) if (widgets && widgets[id] && !widgets[id].component && ids.indexOf(id) < 0) ids.push(id)
   return ids.sort()
 }
 
@@ -86,7 +88,8 @@ function widgetEntryPath(id, sourceDir, manifestText) {
   if (!isPlainObject(manifest)) return { error: "manifest unreadable" }
   if (String(manifest.id || "") !== String(id)) return { error: "manifest is for " + (manifest.id || "no id") }
   var entry = isPlainObject(manifest.entryPoints) ? manifest.entryPoints.barWidget : null
-  if (typeof entry !== "string" || !entry || entry.charAt(0) === "/" || entry.indexOf("..") !== -1)
+  if (typeof entry !== "string" || !entry || entry.charAt(0) === "/" || entry.indexOf("..") !== -1
+      || entry.indexOf("\\") !== -1 || /[\x00-\x1f\x7f]/.test(entry))
     return { error: "no barWidget entry point" }
   return { path: dir + "/" + entry }
 }

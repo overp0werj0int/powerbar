@@ -3,6 +3,7 @@ import QtQml
 QtObject {
   property string path: ""
   property bool watchChanges: false
+  property bool preload: true
   property bool blockLoading: false
   property bool printErrors: false
   property bool atomicWrites: false

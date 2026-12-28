@@ -1455,7 +1455,7 @@ Item {
                         GroupFace {
                             group: inspector.group
                             faceMode: "glyph"
-                            color: Commons.Color.popups.text
+                            color: Commons.Color.accent
                             fontFamily: editor.layout.barFont
                             fontSize: Math.round(editor.layout.iconSize * 0.6)
                         }
@@ -1869,6 +1869,7 @@ Item {
                     required property var retainedRecord
                     row: retainedRecord.row
                     record: retainedRecord.entry
+                    width: listTile.rowWidth
                 }
             }
         }
@@ -1877,7 +1878,7 @@ Item {
             zone: listTile.zone
             x: listTile.pad
             y: listTile.viewTop + listTile.windowHeight + listTile.plusGap
-            width: editor.chipWidth
+            width: listTile.rowWidth
         }
     }
     // A plate's keys (a Tab stop): plate 1's or the pool's.
@@ -2045,7 +2046,7 @@ Item {
                     anchors.centerIn: parent
                     group: look.group
                     faceMode: "glyph"
-                    color: Commons.Color.popups.text
+                    color: Commons.Color.accent
                     fontFamily: editor.layout.barFont
                     fontSize: Style.font.body
                 }

@@ -18,7 +18,7 @@ Storage: the look lives in `bar.powerbarAppearance` of shell.json: `all` (values
 
 - **LOOK-5** Shadow > "Strength" (stored `strength`) is clamped to 5 to 60 percent, 30 by default (0 gives 0.05, 70 gives 0.6). Code: AppearanceModel.ranges.shadowOpacity.
 
-- **LOOK-6** Readable minimum: with `powerbarReadableOverlay` unset or true (Behavior > "Readable over windows", default on) and blur off, surfaces that lie over windows are at least 88% opaque: drawers, the tooltip, name card and key legend when styled by Powerbar, and the bar itself while it autohides. An opacity of 50 is drawn as 0.88 there, 95 stays 0.95. The always-visible bar is not raised. In the Notch style on the notch every surface is opaque, so the setting has nothing to do and Preferences hides it (preferences.md PREFS-96). Code: AppearanceModel.overlayOpacity, barOpacity; Bar.qml overlaySurfaceColor.
+- **LOOK-6** Readable minimum: with `powerbarReadableOverlay` unset or true (Look > Details > "Readable over windows", default on) and blur off, surfaces that lie over windows are at least 88% opaque: drawers, the tooltip, name card and key legend when styled by Powerbar, and the bar itself while it autohides. An opacity of 50 is drawn as 0.88 there, 95 stays 0.95. The always-visible bar is not raised. In the Notch style on the notch every surface is opaque, so the setting has nothing to do and Preferences hides it (preferences.md PREFS-96). Code: AppearanceModel.overlayOpacity, barOpacity; Bar.qml overlaySurfaceColor.
 
 - **LOOK-7** With `powerbarReadableOverlay: false` those surfaces use the chosen opacity as it is. The setting is not part of the appearance scopes: it is one flat key for every theme. Code: AppearanceModel.overlayOpacity (`readableOverlay !== false`).
 
@@ -30,7 +30,7 @@ Storage: the look lives in `bar.powerbarAppearance` of shell.json: `all` (values
 
 ## Bar background (Omarchy's `bar.background`, `bar.transparent` before it)
 
-- **LOOK-140** The bar's background is Omarchy's `bar.background`: `opaque`, `glassy` or `none`. A config without it (written by an Omarchy from before glassy) says `bar.transparent` instead: `true` is `none`, anything else `opaque`; `background` wins when both are present, and an unknown value falls back to `transparent`. `none` is the transparent bar below. Code: AppearanceModel.barBackground; Bar.qml applyBarConfig, backgroundLook.
+- **LOOK-140** The bar's background is Omarchy's `bar.background`: `opaque`, `glassy` or `none`. A config without it (written by an Omarchy from before glassy) says `bar.transparent` instead: `true` is `none`, anything else `opaque`; `background` wins when both are present, and an unknown value falls back to `transparent`. A config with neither stays `opaque` in Powerbar, though Omarchy (since r9881) reads it as `none`: bars set up before that keep their look, and LOOK-132 ends a clear bar by deleting both keys. `none` is the transparent bar below. Code: AppearanceModel.barBackground; Bar.qml applyBarConfig, backgroundLook.
 
 - **LOOK-141** A glassy bar draws its own surface at no more than 35% opacity (the chosen opacity when that is lower), as Omarchy's glassy bar does, and its window takes the blurred namespace `powerbar` (README, "Backdrop blur"), so it also needs no readable minimum while autohiding. Clear wins over glassy; a glassy bar going clear stays glassy until the clear one has its text colour. Drawers, tooltips and the key legend keep their surface. With an Omarchy that has glassy, Powerbar runs `omarchy-bar sync-glass` whenever the look changes (once shell.json holds it), which turns Omarchy's Hyprland blur toggle on or off as Omarchy's bar does. Code: AppearanceModel.barOpacity; Bar.qml glassy, syncGlass, omarchyGlassy.
 
@@ -38,7 +38,9 @@ Storage: the look lives in `bar.powerbarAppearance` of shell.json: `all` (values
 
 - **LOOK-129** A `none` background (`bar.transparent: true` before glassy; set by `omarchy bar background`, `omarchy bar transparent`, Omarchy's menu Transparency, the shell's toggle, or a double-click on empty bar space, LOOK-133) clears the bar's own surface to opacity 0 in every style (the flat strip, the floating surface, each island). Drawers, tooltips and the key legend keep their surface: the flag is the bar's. The surface clears once Omarchy's `omarchy-bar-text-color` has answered (a 120 ms debounce plus the command), not at the instant the flag is written. Code: AppearanceModel.barOpacity; Bar.qml setRequestedTransparency, transparentForegroundProc.
 
-- **LOOK-130** While the bar's surface is fully clear and Surface > "Text and icons" is Theme, text and icons take the colour `omarchy-bar-text-color <position> <bar size> <theme text> <theme background>` reads from the wallpaper behind the bar, as on Omarchy's own bar; a Light or Dark choice wins, and so does a surface that is not fully clear. The command re-runs when the position, theme colours or `bar.transparent` change. Code: AppearanceModel.wallpaperText; Bar.qml barForeground, refreshTransparentForeground.
+- **LOOK-130** While the bar's surface is fully clear and Surface > "Text and icons" is Theme, text and icons take the colour `omarchy-bar-text-color <position> <bar size> <theme text> <theme background>` reads from the wallpaper behind the bar, as on Omarchy's own bar; a Light or Dark choice wins, and so does a surface that is not fully clear. When the command answers `mist` (no one colour reads on this wallpaper), the bar keeps its own surface and the theme's text until it answers a colour. The command re-runs when the position, theme colours, wallpaper or `bar.transparent` change. Code: AppearanceModel.wallpaperText; Bar.qml barForeground, refreshTransparentForeground.
+
+- **LOOK-156** While that colour is not the theme's own text (dark text over a light wallpaper in a dark theme), the surfaces Powerbar lays over the desktop flip with it: drawers, menus, the image under a drag, and the key legend and tooltips where they are drawn like the bar take the theme's text colour as their background, and their text is the bar's. Widgets draw in one ink wherever they are shown, so their icons read in a drawer as on the bar. Shelves and the notch keep the bar's own surface; Omarchy's panels are not affected. Code: AppearanceModel.inkFlipped; Bar.qml overlaySurfaceColor, overlayInk.
 
 - **LOOK-131** An autohidden bar keeps its readable minimum even when transparent: base opacity 0 is raised to 0.88 (not with blur on, or Readable over windows off, where it stays 0). The wallpaper text colour then does not apply (the surface is not clear). Code: AppearanceModel.barOpacity.
 
@@ -58,11 +60,11 @@ Storage: the look lives in `bar.powerbarAppearance` of shell.json: `all` (values
 
 - **LOOK-13** The top divides by the spacing scale: 42 px at scale 1.25 gives 17 (42 / 2 / 1.25 = 16.8, rounded up). Code: roundingMax(42, 1.25) = 17.
 
-- **LOOK-14** Shape > "Borders" (stored `borders`) is on unless exactly false: islands, the floating surface, drawers and (when styled) tooltips draw the theme's popups border, or, when "Border thickness" is set, a border of that width. Code: Bar.qml borderFor.
+- **LOOK-14** Shape > "Borders" (stored `borders`) is on unless exactly false: islands, the floating surface, drawers and (when styled) tooltips draw the theme's popups border, or, when "Border width" is set, a border of that width. Code: Bar.qml borderFor.
 
-- **LOOK-15** With `borders` false no border is drawn and "Border thickness" is disabled. Unset is not false: with nothing chosen the theme's own border shows. The flat strip never draws a border. Code: Bar.qml borderFor (`powerbarIslandBorders === false` gives Border.none).
+- **LOOK-15** With `borders` false no border is drawn and "Border width" is disabled. Unset is not false: with nothing chosen the theme's own border shows. The flat strip never draws a border. Code: Bar.qml borderFor (`powerbarIslandBorders === false` gives Border.none).
 
-- **LOOK-16** Shape > "Border thickness" (stored `borderWidth`) is clamped to 0.5 to 3 px in steps of 0.5; 0 gives 0.5 ("Hairline"), 4 gives 3, a non-number reads as 1. With none chosen the theme's border width is used. Code: AppearanceModel.ranges.borderWidth; Bar.qml borderFor.
+- **LOOK-16** Shape > "Border width" (stored `borderWidth`) is clamped to 0.5 to 3 px in steps of 0.5; 0 gives 0.5 ("Hairline"), 4 gives 3, a non-number reads as 1. With none chosen the theme's border width is used. Code: AppearanceModel.ranges.borderWidth; Bar.qml borderFor.
 
 - **LOOK-17** Rounding and border settings apply the same way on a side bar: vertical islands use the same radius (capped at half the 28 px bar width) and border. Code: Bar.qml roundingFor, borderFor.
 
@@ -304,7 +306,7 @@ Storage: the look lives in `bar.powerbarAppearance` of shell.json: `all` (values
 
 ## Animations
 
-- **LOOK-99** With `powerbarAnimations` unset or true (Behavior > Animations, default on) and Hyprland's animations on (INTEG-21), changes animate: islands and cells resize, drawers grow and shrink, the center slides (layout-zones.md ZONE-70), the bar slides in auto-hide, colours cross-fade. Code: Bar.qml animationsEnabled.
+- **LOOK-99** With `powerbarAnimations` unset or true (Look > Details > Animations, default on) and Hyprland's animations on (INTEG-21), changes animate: islands and cells resize, drawers grow and shrink, the center slides (layout-zones.md ZONE-70), the bar slides in auto-hide, colours cross-fade. Code: Bar.qml animationsEnabled.
 
 - **LOOK-100** With `powerbarAnimations: false`, or Hyprland's animations off (INTEG-21), every change lands in one frame and nothing animates, except the text and icon colour crossfade (LOOK-106). Code: Bar.qml `enabled: root.animationsEnabled` on Behaviors.
 
