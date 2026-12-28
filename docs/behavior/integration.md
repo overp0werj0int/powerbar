@@ -74,11 +74,13 @@ name (INTEG-121).
 ## Widget repair
 
 - **INTEG-27** Omarchy hands a full bar a copy of its widget registry. A copy taken while the shell reloads its widgets (a bar switch, a first install) can list widgets whose component is already destroyed. Whether it does depends on when the JavaScript garbage collector runs: in a box with a real user's plugins, 3 switches came through whole, and with a collection forced every 2 s each of six switches lost 35 of 39. Nothing refreshes the copy until the shell registers another widget; until then those widgets are placeholders.
-- **INTEG-28** A widget is stale when the registry lists it without a component. Code: `BarModel.staleWidgetIds`.
-- **INTEG-29** Each time the bar is handed a registry and each time its `widgets` change, `WidgetRepair.sync()` runs at once: no timer, no shell rescan, no limit.
-- **INTEG-30** A stale widget is loaded from its own plugin: the `barWidget` entry point of the `manifest.json` in its `sourceDir`, read as the shell reads it (a relative path without `..`, in a manifest with the widget's id). The component belongs to the bar and draws on the same frame. It logs `powerbar: the shell's widget registry lost the component of <ids>; loaded them from their plugins`. Code: `BarModel.widgetEntryPath`, `WidgetRepair.qml`.
+- **INTEG-28** A widget is stale when it is on the bar and the registry lists it without a component. Omarchy (since r9881) lists every widget that shell.json does not place that way; those are left uncompiled. Code: `BarModel.staleWidgetIds`.
+- **INTEG-29** Each time the bar is handed a registry, each time its `widgets` change and each time the bar's widgets do (`placedWidgetIds`), `WidgetRepair.sync()` runs at once: no timer, no shell rescan, no limit.
+- **INTEG-30** A stale widget is loaded from its own plugin: the `barWidget` entry point of the `manifest.json` in its `sourceDir`, read as the shell reads it (a relative path without `..`, a backslash or control characters, in a manifest with the widget's id). The component belongs to the bar and draws on the same frame. It logs `powerbar: the shell's widget registry has no component for <ids>; loaded from their plugins`. Code: `BarModel.widgetEntryPath`, `WidgetRepair.qml`.
 - **INTEG-31** A widget that cannot be loaded (no folder, no readable manifest, no entry point, a QML error) stays a placeholder and is warned about with the reason: `powerbar: <id> has no component and could not be loaded (<reason>)`.
 - **INTEG-32** A loaded widget keeps its component while the registry lists it from the same folder, even once the shell registers a fresh one: switching a working widget's component rebuilds it, briefly running two that each register their IPC handler. It is dropped when the widget is unregistered or moves folder. Code: `BarModel.keepRepaired`.
+- **INTEG-161** Omarchy's restart cover fades once every screen's bar is mapped and, where the layout has widgets, one has loaded. Code: Bar.qml `drawn()`.
+- **INTEG-162** `omarchy-shell shell hideAll` closes every open widget panel. Code: Bar.qml `closePopouts()`.
 - **INTEG-143** `status` reports the repair as `runtime.registry`: `{widgets: <count>, stale: [ids], repaired: [ids], failed: {id: reason}}`.
 
 ## Omarchy bar compatibility

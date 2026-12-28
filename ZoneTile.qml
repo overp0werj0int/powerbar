@@ -109,7 +109,7 @@ Item {
         antialiasing: true
         color: Ink.slabEdge(cell.lightTheme)
     }
-    BorderSurface {
+    RectangleSurface {
         id: well
         anchors.fill: parent
         antialiasing: true

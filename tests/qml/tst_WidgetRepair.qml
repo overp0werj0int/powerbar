@@ -17,9 +17,10 @@ TestCase {
   function readFile(path) {
     return path.indexOf(fixtures + "/") === 0 ? manifests[path.slice(fixtures.length + 1)] || "" : ""
   }
-  WidgetRepair { id: repair; registry: registry; readText: function(path) { return test.readFile(path) } }
+  WidgetRepair { id: repair; registry: registry; placed: test.onBar; readText: function(path) { return test.readFile(path) } }
   function entry(id, component) { return { component: component, metadata: { sourceDir: fixtures + "/" + id + "/" } } }
-  function init() { repair.repaired = ({}); repair.failed = ({}); registry.widgets = ({}) }
+  readonly property var onBar: ["x.clock", "x.broken", "x.gone", "x.nodir", "omarchy.keyboard-layout"]
+  function init() { repair.placed = onBar; repair.repaired = ({}); repair.failed = ({}); registry.widgets = ({}) }
 
   function test_lostComponentIsLoadedFromItsPlugin() {
     registry.widgets = { "x.clock": entry("x.clock", null) }
@@ -44,6 +45,15 @@ TestCase {
   function test_aChangedRegistryIsRepairedAtOnce() {
     registry.widgets = { "x.clock": entry("x.clock", null) }
     verify(repair.componentFor("x.clock", null), "repaired when the registry's widgets change")
+  }
+  // Omarchy lists a widget that is not on the bar without a component.
+  function test_aWidgetIsLoadedOnceItIsPutOnTheBar() {
+    repair.placed = []
+    registry.widgets = { "x.clock": entry("x.clock", null) }
+    compare(repair.componentFor("x.clock", null), null)
+    compare(repair.report().stale, [])
+    repair.placed = ["x.clock"]
+    verify(repair.componentFor("x.clock", null), "loaded as soon as the bar shows it")
   }
   function test_firstPartyWidgetIsFoundByItsSiblingManifest() {
     registry.widgets = { "omarchy.keyboard-layout": { component: null, metadata: { sourceDir: fixtures + "/widgets", firstParty: true } } }

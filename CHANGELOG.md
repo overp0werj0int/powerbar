@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- Works with Omarchy r9881. The bar shows about a quarter sooner after a shell
+  restart (2.3 s to 1.7 s in a test desktop). Widgets that are not on the bar
+  and Preferences pages that are not open are no longer compiled at start, and
+  the bar's code is split into files that compile faster. The first time you
+  open Preferences takes about 0.15 s longer.
+- A clear bar on a wallpaper too busy for any text colour keeps its surface,
+  so its text stays readable.
+- Super+Ctrl+1 to 9 show again as the widgets' shortcuts, and count panels on
+  the focused monitor's bar.
+- Panels of third-party widgets take the panel text colour, and those widgets
+  can tell when the bar is hidden or the screen is locked.
+- Omarchy's restart cover waits for the bar to be drawn.
+- Works with Omarchy r7830, which moved the indicators' reveal into the
+  widget. The hidden indicators open again with the centre hover and keyboard
+  mode, with no empty gap left where they would show, and hovering a
+  neighbour no longer opens them. Third-party bar widgets get their bar API
+  again; it failed with `Cannot assign to non-existent property
+  "centerSectionRevealHeld"`.
 - Every card in Preferences now has the same padding. Tiles, Look, Behavior
   and Tuning strips and inspector strips keep controls 8 px from their edges
   on all four sides, with text 13 px in. Strips no longer carry extra room at
