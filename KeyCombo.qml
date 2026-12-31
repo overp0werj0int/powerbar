@@ -17,7 +17,7 @@ Row {
       required property string modelData
       required property int index
       spacing: combo.spacing
-      KeyCap { text: parent.modelData; foreground: combo.foreground; anchors.verticalCenter: parent.verticalCenter }
+      KeyBadge { text: parent.modelData; foreground: combo.foreground; anchors.verticalCenter: parent.verticalCenter }
       GrayText {
         visible: parent.index < (combo.keys || []).length - 1
         text: "+"

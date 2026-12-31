@@ -560,7 +560,7 @@ Item {
             Layout.fillWidth: true
           }
         }
-        KeyCap { text: "enter" }
+        KeyBadge { text: "enter" }
         GrayText {
           textFormat: Text.PlainText
           text: "Choose"

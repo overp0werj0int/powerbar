@@ -1495,7 +1495,7 @@ PanelWindow {
                     spacing: Style.space(4)
                     Repeater {
                       model: entry ? String(entry.keys).split(" ") : []
-                      KeyCap { required property var modelData; text: modelData; foreground: keysStrip.ink }
+                      KeyBadge { required property var modelData; text: modelData; foreground: keysStrip.ink }
                     }
                   }
                   Text {
@@ -1622,7 +1622,7 @@ PanelWindow {
               spacing: Style.space(5)
               Repeater {
                 model: String(modelData.keys).split(" ")
-                KeyCap { required property var modelData; text: modelData; anchors.verticalCenter: parent.verticalCenter }
+                KeyBadge { required property var modelData; text: modelData; anchors.verticalCenter: parent.verticalCenter }
               }
               Text {
                 textFormat: Text.PlainText

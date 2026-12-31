@@ -149,7 +149,7 @@ Item {
             id: tabRow
             anchors.centerIn: parent
             spacing: Gap.s
-            KeyCap {
+            KeyBadge {
                 text: tab.index + 1
                 foreground: tab.current ? Commons.Color.accent : Commons.Color.popups.text
                 anchors.verticalCenter: parent.verticalCenter
@@ -1061,7 +1061,7 @@ Item {
                             Row {
                                 id: closeRow
                                 spacing: Gap.s
-                                KeyCap {
+                                KeyBadge {
                                     text: "esc"
                                     anchors.verticalCenter: parent.verticalCenter
                                 }

@@ -178,7 +178,7 @@ Item {
     readonly property real stackRoom: Math.max(0, height - stackTop - legendBand)
     readonly property var plateHeights: Model.shareLayers(plateDemands, plateFloors, stackRoom, tilt, planeDistance, layerGap)
     readonly property var stack: Model.stackLayers(plateHeights, tilt, planeDistance, layerGap)
-    KeyCap {
+    KeyBadge {
         id: capProbe
         visible: false
         text: "x"
