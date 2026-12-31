@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Works with Omarchy r10133, which adds `qs.Ui.KeyCap`. Powerbar's own keycap
+  component (`KeyCap.qml`) is now `KeyBadge.qml`, so Omarchy's type no longer
+  shadows it or stops the bar from loading.
+
 ## 0.11.0 — 2026-12-28
 
 Powerbar for the latest Omarchy, r9881. The bar shows sooner after a shell

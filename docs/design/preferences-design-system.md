@@ -362,7 +362,7 @@ page with a legend has no footer, unless a save failed (PREFS-5).
 
 ### The keycap
 
-`KeyCap.qml`: caption size, bold, on the font's baseline; height from
+`KeyBadge.qml`: caption size, bold, on the font's baseline; height from
 `FontMetrics` plus 2 × `xxs` (a fallback glyph's taller line must not grow
 it), width text plus 2 × `s`, at least square; fill the foreground at 7 %,
 a 1 px border at 22 %, `Round.control`.

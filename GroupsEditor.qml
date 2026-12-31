@@ -720,7 +720,7 @@ Item {
     // The bottom band: the legend's longest list (seven rows, a face's or a
     // widget's with the inspector out) with its margins, or the inspector,
     // whichever is taller (PREFS-115).
-    KeyCap {
+    KeyBadge {
         id: capProbe
         visible: false
         text: "x"
@@ -908,7 +908,7 @@ Item {
                     height: Ink.caption + Style.space(2)
                     color: Commons.Color.popups.text
                 }
-                KeyCap {
+                KeyBadge {
                     id: slashCap
                     visible: !filterBox.live
                     anchors.right: parent.right

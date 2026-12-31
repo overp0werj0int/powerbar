@@ -15,7 +15,9 @@
 //      alternative after the old one.
 //   2. Theme tokens: every Style.* and Commons.Color.* path Powerbar's own
 //      files use, found automatically, must be declared in Omarchy's Commons.
-//   3. qs.Commons singletons and qs.Ui types Powerbar uses must be registered.
+//   3. qs.Commons singletons and qs.Ui types Powerbar uses must be registered,
+//      and no type registered in either qmldir may collide with Powerbar's
+//      own top-level *.qml filenames (an import would shadow Powerbar's file).
 //   4. Additions, not only removals, in the surfaces Powerbar mirrors: the
 //      plugin facade (Ui/PluginBarApi.qml) against what Powerbar fills in
 //      it and what its own bar offers Omarchy's widgets, both ways; and the
@@ -167,7 +169,8 @@ const CONTRACT = [
   [THEME_SET, ["OMARCHY_THEMES_PATH=\"$OMARCHY_PATH/themes\"", CORE_THEMES], "theme pruning skipped"],
   [THEME_SET, ["USER_THEMES_PATH=\"$HOME/.config/omarchy/themes\"", CORE_THEMES], "theme pruning skipped"],
   ["shell/plugins/emojis/emojis.json", "[{\"e\":\"", "icon picker emoji tab empty"],
-  ["shell/plugins/menu/BarWidget.qml", "fontFamily: \"omarchy\"", "Omarchy logo glyphs (OmarchyIcons.js)"],
+  ["shell/plugins/menu/BarWidget.qml", ["fontFamily: \"omarchy\"",
+    "fontFamily: root.themeMark ? Style.bar.iconFamily : \"omarchy\""], "Omarchy logo glyphs (OmarchyIcons.js)"],
   ["default/hypr/bindings/utilities.lua", "o.bind_toggle(\"SUPER + SHIFT + SPACE\", \"Toggle top bar\", \"bar\")", "held-key reveal falls back to any modifier"],
   ["default/hypr/helpers.lua", "o.bind(keys, description, \"omarchy-toggle-\" .. toggle, options)", "held-key reveal falls back to any modifier"],
   ["default/hypr/helpers.lua", "function o.bind(keys, description, dispatcher, options)", "the shortcut block fails to load and rolls back"],
@@ -270,11 +273,26 @@ function checkTokens(prefix, rel, found) {
 const styleCount = checkTokens("Style.", "shell/Commons/Style.qml", tokens(/(?<![\w.])Style\.([A-Za-z_][\w.]*\w)/g))
 const colorCount = checkTokens("Commons.Color.", "shell/Commons/Color.qml", tokens(/Commons\.Color\.([A-Za-z_][\w.]*\w)/g))
 
-// 3. Registered types.
+// 3. Registered types, and collisions with Powerbar's own top-level *.qml files.
 const commonsDir = read("shell/Commons/qmldir") || ""
 for (const name of COMMONS) if (!new RegExp(`^singleton ${name} `, "m").test(commonsDir)) drift("shell/Commons/qmldir", `singleton ${name}`, `import qs.Commons (${name})`)
 const uiDir = read("shell/Ui/qmldir") || ""
 for (const name of UI_TYPES) if (!new RegExp(`^${name} `, "m").test(uiDir)) drift("shell/Ui/qmldir", `${name} 1.0 ${name}.qml`, `qs.Ui ${name} in Powerbar`)
+function registeredTypes(text) {
+  return [...new Set([...text.matchAll(/^(?:singleton\s+)?([A-Z]\w*)\s+\S+/gm)].map((m) => m[1]))]
+}
+const ownQmlTypes = new Set(own.map(([f]) => f).filter((f) => f.endsWith(".qml")).map((f) => f.slice(0, -4)))
+let collisionChecks = 0
+for (const [rel, mod, dirText] of [
+  ["shell/Ui/qmldir", "qs.Ui", uiDir],
+  ["shell/Commons/qmldir", "qs.Commons", commonsDir],
+]) {
+  for (const name of registeredTypes(dirText)) {
+    collisionChecks++
+    if (ownQmlTypes.has(name))
+      drift(rel, `${name} shadows Powerbar's ${name}.qml`, `every Powerbar file that imports ${mod} resolves ${name} to Omarchy's type instead of ${name}.qml`)
+  }
+}
 
 // 4. Additions in the surfaces Powerbar mirrors.
 // A QML file's root members, one per declaration at the root object's depth.
@@ -359,10 +377,10 @@ else {
 
 let version = ""
 try { version = fs.readFileSync(path.join(OMARCHY, "version"), "utf8").trim() } catch (e) {}
-const total = CONTRACT.length + styleCount + colorCount + COMMONS.length + UI_TYPES.length + mirrored + 2
+const total = CONTRACT.length + styleCount + colorCount + COMMONS.length + UI_TYPES.length + collisionChecks + mirrored + 2
 if (failures.length) {
   console.log(failures.join("\n"))
   console.log(`omarchy contract: ${failures.length} of ${total} checks drifted (Omarchy ${version || "?"} at ${OMARCHY})`)
   process.exit(1)
 }
-console.log(`omarchy contract: all ${total} checks hold (Omarchy ${version || "?"} at ${OMARCHY}; ${CONTRACT.length} lines, ${styleCount} Style and ${colorCount} Color tokens, ${mirrored} mirrored members, cutouts and binds)`)
+console.log(`omarchy contract: all ${total} checks hold (Omarchy ${version || "?"} at ${OMARCHY}; ${CONTRACT.length} lines, ${styleCount} Style and ${colorCount} Color tokens, ${collisionChecks} type collisions, ${mirrored} mirrored members, cutouts and binds)`)
