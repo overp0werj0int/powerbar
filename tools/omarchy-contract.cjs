@@ -154,6 +154,7 @@ const CONTRACT = [
   ["shell/Commons/Border.qml", "function surfaceSpec(section, token, fallbackColor, fallbackWidth, alphaKey) {", "island and tooltip borders"],
   ["shell/Commons/Border.qml", "function controlSpec(state, foreground, accent, urgent) {", "focus rings"],
   ["shell/Commons/Border.qml", "function flat(color, width) {", "outlines"],
+  ["shell/Commons/Border.qml", "function withWidth(spec, width) {", "slider grooves in Preferences"],
   ["shell/Commons/Border.qml", "function none() {", "flat style"],
   ["shell/Commons/Border.qml", "function top(spec) { return spec && spec.widths ? spec.widths.top : 0 }", "`settings` border width"],
   ["bin/omarchy-shell", "qs ipc -n -p \"$OMARCHY_PATH/shell\" call -- \"$@\"", "the whole `omarchy-shell powerbar` CLI"],

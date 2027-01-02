@@ -33,8 +33,8 @@ BorderSurface {
     height: bodyHeight + 2 * Gap.xl
     z: 120
     radius: Round.container
-    color: Qt.tint(Qt.rgba(Commons.Color.popups.background.r, Commons.Color.popups.background.g, Commons.Color.popups.background.b, 1), Qt.alpha(Commons.Color.popups.text, 0.065))
-    borderSpec: Border.flat(Qt.alpha(Commons.Color.popups.text, 0.16), 1)
+    color: Skin.panelFill(0.065)
+    borderSpec: Skin.panelSpec(0.16)
     // Visible from the moment it is shown, so focus can go in before the
     // fade's first frame.
     visible: shown || opacity > 0

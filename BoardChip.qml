@@ -44,7 +44,7 @@ Item {
     readonly property bool outline: placeholder || pulledOut
     readonly property bool raised: isCursor && !outline
     readonly property real raise: lift.value
-    readonly property color pageColor: Qt.rgba(Commons.Color.popups.background.r, Commons.Color.popups.background.g, Commons.Color.popups.background.b, 1)
+    readonly property color pageColor: Skin.page
     // It grows with its lift, to 103 % at the top, and shrinks with it:
     // nothing of the cursor's state lingers once the cursor has gone.
     scale: pressedDown ? 0.97 : 1 + 0.03 * (lift.height > 0 ? raise / lift.height : 0)
@@ -80,14 +80,17 @@ Item {
     }
     // The fill, and under a raised chip its tile's own colour, so what it
     // rises over does not show through.
-    readonly property color fill: outline ? "transparent" : ghost || pulled ? Qt.tint(pageColor, Qt.alpha(Commons.Color.popups.text, 0.15)) : isCursor && boardFocused ? Style.focusFillFor(Commons.Color.popups.text, Commons.Color.accent) : isCursor ? Style.selectedFillFor(Commons.Color.popups.text, Commons.Color.accent) : hovered ? Qt.alpha(Commons.Color.popups.text, 0.14) : Qt.alpha(Commons.Color.popups.text, 0.06)
-    readonly property color base: Qt.tint(pageColor, Qt.alpha(Commons.Color.popups.text, leadTile ? 0.09 : 0.065))
-    BorderSurface {
+    readonly property color fill: outline ? "transparent" : ghost || pulled ? Qt.tint(pageColor, Qt.alpha(Commons.Color.popups.text, 0.15)) : isCursor && boardFocused ? Style.focusFillFor(Commons.Color.popups.text, Commons.Color.accent) : isCursor ? Style.selectedFillFor(Commons.Color.popups.text, Commons.Color.accent) : hovered ? Qt.alpha(Commons.Color.popups.text, 0.14) : Qt.alpha(Commons.Color.popups.text, Skin.carved ? 0 : 0.06)
+    // The theme's own button fill for the chip's state, when it has one.
+    readonly property var themeFill: outline || ghost || pulled ? null : Skin.fill(isCursor ? (boardFocused ? "focus" : "selected") : hovered ? "hover-cursor" : "normal")
+    readonly property color base: Skin.panelFill(leadTile ? 0.09 : 0.065)
+    SkinSurface {
         anchors.fill: parent
         antialiasing: true
         radius: Round.control
+        themeFill: chip.themeFill
         color: chip.raised ? Qt.tint(chip.base, chip.fill) : chip.fill
-        borderSpec: chip.outline || chip.ghost || chip.pulled ? Border.flat(Commons.Color.accent, Math.max(1, Math.round(Style.space(1.5)))) : chip.isCursor && chip.boardFocused ? Border.controlSpec("focus", Commons.Color.popups.text, Commons.Color.accent) : chip.isCursor ? Border.flat(Qt.alpha(Commons.Color.popups.text, 0.35), 1) : Border.none()
+        borderSpec: chip.outline || chip.ghost || chip.pulled ? Border.flat(Skin.mark, Math.max(1, Math.round(Style.space(1.5)))) : chip.isCursor && chip.boardFocused ? Border.controlSpec("focus", Commons.Color.popups.text, Commons.Color.accent) : chip.isCursor ? Border.flat(Qt.alpha(Commons.Color.popups.text, 0.35), 1) : Skin.drawn ? Skin.button : Border.none()
     }
     Row {
         id: content

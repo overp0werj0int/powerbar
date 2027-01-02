@@ -970,6 +970,12 @@ Item {
         shadowOpacity: bar.surfaceEffects.shadowOpacity
         radius: drawer.surfaceRadius
         borderSpec: bar.islandBorder
+        ThemeEdge {
+          visible: !drawer.notchColours
+          edge: false
+          inset: Border.top(bar.islandBorder)
+          radius: Math.max(0, drawer.surfaceRadius - inset)
+        }
       }
       // A shelf's, and a notch drawer's: the bar's surface carried on down,
       // its ends curving out into the bar's edge or on from its end

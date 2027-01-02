@@ -42,7 +42,7 @@ Item {
         width: root.width
         height: root.height - root.pageTop
         ShapePath {
-            strokeColor: Commons.Color.accent
+            strokeColor: Skin.mark
             strokeWidth: 1
             strokeStyle: ShapePath.DashLine
             dashPattern: [4, 4]
@@ -102,16 +102,16 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: width / 2
-            color: dotMouse.containsMouse || sideDot.dragging ? Qt.alpha(Commons.Color.accent, 0.2) : "transparent"
+            color: dotMouse.containsMouse || sideDot.dragging ? Qt.alpha(Skin.mark, 0.2) : "transparent"
             border.width: 1
-            border.color: sideDot.activeFocus ? Commons.Color.accent : dotMouse.containsMouse ? Qt.alpha(Commons.Color.accent, 0.6) : "transparent"
+            border.color: sideDot.activeFocus ? Skin.mark : dotMouse.containsMouse ? Qt.alpha(Skin.mark, 0.6) : "transparent"
         }
         Rectangle {
             anchors.centerIn: parent
             width: Style.space(6)
             height: width
             radius: width / 2
-            color: Commons.Color.accent
+            color: Skin.mark
         }
         GrayText {
             id: sideLabel

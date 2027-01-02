@@ -91,6 +91,18 @@ function luminance(c) {
   function lin(v) { return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4) }
   return 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b)
 }
+// WCAG's contrast of two opaque colours: 1 (the same) to 21.
+function contrast(a, b) {
+  var x = luminance(a), y = luminance(b)
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
+}
+// Text on a drawer, menu or tooltip, which have the bar's surface: the
+// theme's card text, or the bar's where that reads better and the card's
+// does not reach 4.5 (a theme whose cards are another colour than its bar).
+function overlayText(cardText, barText, surface) {
+  var card = contrast(cardText, surface)
+  return card < 4.5 && contrast(barText, surface) > card ? barText : cardText
+}
 function textPair(a, b) {
   return luminance(a) >= luminance(b) ? { light: a, dark: b } : { light: b, dark: a }
 }
@@ -296,27 +308,31 @@ function migrate(bar, theme) {
 }
 
 // The scope a tile follows in `theme`: the theme's own choice, else "all"
-// when shared values exist, else "theme".
-function scopeOf(appearance, theme, tile) {
+// when shared values exist, else "theme". `look` is the theme's (resolve).
+function scopeOf(appearance, theme, tile, look) {
   var a = appearance || {}
   var own = theme && isMap(a.themes) ? pick(a.themes[theme], tile) : undefined
   if (isMap(own) && scopes.indexOf(own.use) >= 0) return own.use
-  return defaultScope(a, tile)
+  return defaultScope(a, tile, look)
 }
-// The scope a theme without a choice of its own follows.
-function defaultScope(appearance, tile) {
-  return filled(pick((appearance || {}).all, tile)) ? "all" : "theme"
+// The scope a theme without a choice of its own follows. A theme that draws
+// its own cards or arranges the bar (look.styled) is a whole look: shared
+// values, made over plain themes, would undo it.
+function defaultScope(appearance, tile, look) {
+  return !(look && look.styled) && filled(pick((appearance || {}).all, tile)) ? "all" : "theme"
 }
 // Everything the bar and Preferences need for `theme`:
 //   scopes: tile → scope; values: key → value or undefined (Omarchy's);
 //   from: key → "this" | "all" | "file" | "" (Omarchy and Hyprland);
 //   text: "theme" | "light" | "dark"; look: tile → the theme file sets some of it.
+// `look`: the theme's powerbar.toml (parseLook), with styled: the theme draws
+// its own cards or arranges the bar (Bar.qml themeStyled).
 function resolve(appearance, theme, look) {
   var a = appearance || {}, l = look || {}
   var own = theme && isMap(a.themes) && isMap(a.themes[theme]) ? a.themes[theme] : {}
   var out = { scopes: {}, values: {}, from: {}, text: "theme", look: {} }
   Object.keys(scopeTiles).forEach(function(tile) {
-    var scope = scopeOf(a, theme, tile)
+    var scope = scopeOf(a, theme, tile, l)
     out.scopes[tile] = scope
     out.look[tile] = filled(l[tile])
     var chain = scope === "this" ? [["this", own[tile]], ["all", pick(a.all, tile)], ["file", l[tile]]]
@@ -387,19 +403,18 @@ function setScope(bar, theme, tile, scope, look) {
   }
   var entry = themeEntry(a, theme, tile)
   entry.use = scope
-  // The default needs no record: "all" while shared values exist, else "theme".
-  var fallback = filled(pick(a.all, tile)) ? "all" : "theme"
-  if (scope === fallback && !filled(entry)) delete entry.use
+  // The default needs no record.
+  if (scope === defaultScope(a, tile, look) && !filled(entry)) delete entry.use
   prune(a)
   if (!Object.keys(a).length) delete bar.powerbarAppearance
 }
 // Changes one value in the scope the tile follows in `theme` (nothing in
 // "theme": its controls are off). undefined removes the value.
-function setValue(bar, theme, tile, key, value) {
+function setValue(bar, theme, tile, key, value, look) {
   if (!bar || scopeTiles[tile] === undefined || scopeTiles[tile].indexOf(key) < 0) return
-  if (scopeOf(appearanceOf(bar, theme), theme, tile) === "theme") return
+  if (scopeOf(appearanceOf(bar, theme), theme, tile, look) === "theme") return
   var a = ensureAppearance(bar, theme)
-  var scope = scopeOf(a, theme, tile)
+  var scope = scopeOf(a, theme, tile, look)
   if (scope === "all") {
     // Recorded so the tile stays on "all" once it holds values of its own.
     var own = theme ? themeEntry(a, theme, tile) : null
@@ -408,7 +423,7 @@ function setValue(bar, theme, tile, key, value) {
     if (!isMap(a.all[tile])) a.all[tile] = {}
     if (value === undefined) delete a.all[tile][key]
     else a.all[tile][key] = value
-    if (own && own.use === "all" && !filled(own)) delete own.use
+    if (own && own.use === "all" && !filled(own) && defaultScope(a, tile, look) === "all") delete own.use
   } else {
     var entry = themeEntry(a, theme, tile)
     if (value === undefined) delete entry[key]

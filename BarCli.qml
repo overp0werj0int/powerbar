@@ -139,7 +139,7 @@ Item {
       break
     case "scope":
       if (!bar.themeName) return fail("the current theme is not known yet")
-      preferences.setScope(s.tile, AppearanceModel.defaultScope(AppearanceModel.appearanceOf(bar.barConfig, bar.themeName), s.tile))
+      preferences.setScope(s.tile, AppearanceModel.defaultScope(AppearanceModel.appearanceOf(bar.barConfig, bar.themeName), s.tile, bar.themeLook))
       break
     case "look":
       // Following the theme, nothing of yours is in use here.

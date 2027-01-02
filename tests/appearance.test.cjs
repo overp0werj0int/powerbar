@@ -288,3 +288,37 @@ test('a picture frame goes only round a solid bar of the card\'s colour', () => 
   assert.equal(model.frameFits({ ...card, a: 0.8 }, card), false, 'the picture would fill a clear surface');
   assert.equal(model.frameFits({ r: 0.33, g: 0.33, b: 0.38, a: 1 }, { r: 0.65, g: 0.73, b: 0.22, a: 1 }), false, 'another colour than the text is for');
 });
+
+test('a theme with a look of its own starts on it; shared values wait for a pick', () => {
+  const styled = { styled: true }, bar = { powerbarAppearance: { all: { shape: { borders: false }, surface: { opacity: 80 } } } };
+  assert.equal(model.resolve(bar.powerbarAppearance, 'nord', {}).scopes.shape, 'all');
+  const own = model.resolve(bar.powerbarAppearance, 'omac-os-x', styled);
+  assert.equal(own.scopes.shape, 'theme');
+  assert.equal(own.values.opacity, undefined);
+  model.setValue(bar, 'omac-os-x', 'shape', 'rounding', 9, styled);
+  assert.equal(bar.powerbarAppearance.all.shape.rounding, undefined, 'the controls are off on Theme');
+  model.setScope(bar, 'omac-os-x', 'shape', 'all', styled);
+  assert.equal(model.resolve(bar.powerbarAppearance, 'omac-os-x', styled).values.borders, false, 'picked, they apply');
+  model.setValue(bar, 'omac-os-x', 'shape', 'rounding', 9, styled);
+  model.setValue(bar, 'omac-os-x', 'shape', 'rounding', undefined, styled);
+  assert.equal(model.scopeOf(bar.powerbarAppearance, 'omac-os-x', 'shape', styled), 'all', 'the pick stays');
+  model.setScope(bar, 'omac-os-x', 'shape', 'theme', styled);
+  assert.equal(bar.powerbarAppearance.themes, undefined, 'the default needs no record');
+});
+
+test('contrast is the same either way round, 1 for a colour on itself and 21 for black on white', () => {
+  const black = { r: 0, g: 0, b: 0 }, white = { r: 1, g: 1, b: 1 };
+  assert.equal(model.contrast(white, white), 1);
+  assert.equal(Math.round(model.contrast(black, white)), 21);
+  assert.equal(model.contrast(black, white), model.contrast(white, black));
+});
+
+test('a menu takes the bar text where the card text does not read on the bar colour', () => {
+  const rgb = h => ({ r: parseInt(h.slice(0, 2), 16) / 255, g: parseInt(h.slice(2, 4), 16) / 255, b: parseInt(h.slice(4), 16) / 255 });
+  const grey = rgb('50525f'), pale = rgb('e9e7dc'), green = rgb('a4b834'), dark = rgb('0b2210');
+  assert.equal(model.overlayText(green, pale, grey), pale);
+  assert.equal(model.overlayText(dark, pale, grey), pale);
+  const navy = rgb('123c6c'), white = rgb('e6eff6');
+  assert.equal(model.overlayText(white, pale, navy), white);
+  assert.equal(model.overlayText(green, green, grey), green);
+});

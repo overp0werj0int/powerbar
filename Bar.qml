@@ -982,14 +982,20 @@ Item {
   // Shape, Surface and Shadow follow the theme, the user's values for every
   // theme, or the user's values for this theme (AppearanceModel, "scopes").
   // The theme's part is its powerbar.toml where it ships one, then Omarchy's.
-  property var themeLook: ({})
+  property var themeFileLook: ({})
+  // A theme that draws its own cards (a picture frame, a bevel, lines over
+  // them) or arranges the bar starts on its own look (AppearanceModel.defaultScope).
+  readonly property var themeCardBorder: Border.surfaceSpec("popups", "border", Commons.Color.popups.border, 1)
+  readonly property bool themeStyled: configStore.layoutOwner !== "" || !!themeCardBorder.image
+    || !!themeCardBorder.bevel && themeCardBorder.bevel.length > 0 || typeof Border.texture === "function" && !!Border.texture("popups")
+  readonly property var themeLook: Object.assign({}, themeFileLook, { styled: themeStyled })
   FileView {
     id: themeLookFile
     path: root.stateHome + "/omarchy/current/theme/powerbar.toml"
     watchChanges: true
     printErrors: false
-    onLoaded: root.themeLook = AppearanceModel.parseLook(text())
-    onLoadFailed: root.themeLook = ({})
+    onLoaded: root.themeFileLook = AppearanceModel.parseLook(text())
+    onLoadFailed: root.themeFileLook = ({})
     onFileChanged: reload()
   }
   onThemeNameChanged: { themeLookFile.reload(); heal() }
@@ -1057,7 +1063,7 @@ Item {
   // drawers, menus and tooltips then turn their surface too (LOOK-156).
   readonly property bool inkFlipped: AppearanceModel.inkFlipped(wallpaperInk ? colorHex(transparentForeground) : "", colorHex(themeForeground))
   // Text Powerbar draws on those surfaces, `themeColor` in the theme's own.
-  function overlayInk(themeColor) { return inkFlipped ? barForeground : textOn(themeColor) }
+  function overlayInk(themeColor) { return inkFlipped ? barForeground : AppearanceModel.overlayText(textOn(themeColor), barForeground, background) }
   // The chosen colour, or `themeColor` (the theme's own for that place) when
   // the choice is the theme's.
   function textOn(themeColor) {
@@ -2448,7 +2454,7 @@ Item {
   readonly property int barExtent: Math.ceil(barSize + (flat ? 0 : edgeGap * 2))
   readonly property real widgetSpacing: Style.space(AppearanceModel.clampTo(AppearanceModel.ranges.spacing, barConfig.powerbarSpacing))
   readonly property var themeIslandBorder: {
-    var spec = Border.surfaceSpec("popups", "border", Commons.Color.popups.border, 1)
+    var spec = themeCardBorder
     return spec.image && !AppearanceModel.frameFits(mainSurfaceColor, Commons.Color.popups.background) ? plainBorder(spec) : spec
   }
   // A line in the colour of a theme's picture frame (AppearanceModel.frameFits).
