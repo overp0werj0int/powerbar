@@ -140,7 +140,7 @@ Item {
     command: ["sh", "-c", 'ls -1A -- "$1" 2>/dev/null', "sh", picker.iconDir]
     stdout: StdioCollector {
       onStreamFinished: {
-        var stale = GroupsModel.unreferencedIcons(text.split("\n"), picker.bar ? picker.bar.barConfig : null, picker.iconDir)
+        var stale = GroupsModel.unreferencedIcons(text.split("\n"), picker.bar ? picker.bar.barConfig : null, picker.iconDir, picker.bar ? picker.bar.groupsAside : [])
         if (stale.length) Quickshell.execDetached(["rm", "-f", "--"].concat(stale))
       }
     }

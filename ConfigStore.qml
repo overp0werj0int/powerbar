@@ -2,6 +2,7 @@ import QtQuick
 import qs.Commons
 import "BarModel.js" as BarModel
 import "SectionsModel.js" as SectionsModel
+import "ThemeLayoutModel.js" as ThemeLayoutModel
 
 // The bar's config edits, from the moment they show to the moment shell.json
 // has them. Omarchy handles a config write by re-registering every bar widget,
@@ -23,6 +24,11 @@ import "SectionsModel.js" as SectionsModel
 // never live slot state, and must not invent values: what they need is
 // decided once, before the edit is queued (the heal's new instance ids).
 // An edit that throws is dropped with a warning, so it cannot block the rest.
+//
+// A theme can arrange the bar itself. Each config from the host is read for
+// that before it shows, and each write reads the saved config the same way and
+// writes it back after (ThemeLayoutModel), so an edit sees one layout and the
+// groups made on it.
 //
 // Writes go through the shell only while its config names Powerbar as the bar
 // (BarModel.ownsBarConfig): Omarchy saves its whole config with every write,
@@ -56,6 +62,22 @@ QtObject {
   // bar would show: the host's with the queued edits on top), or null.
   property var heal: null
 
+  // function(): { name, does }, the current theme and its effect on the bar
+  // (ThemeLayoutModel.effect). Asked at each config from the host, and kept
+  // for the writes until the next: the shell's config is that theme's.
+  property var themeOf: null
+  property var theme: ({ name: "", does: null })
+  // The theme whose layout the bar shows, "" for the user's own.
+  readonly property string layoutOwner: theme.does && theme.does.layout ? theme.name : ""
+  // The groups made on another layout than the one shown.
+  property var groupsAside: []
+  function readConfig(config) {
+    theme = typeof themeOf === "function" ? themeOf() : { name: "", does: null }
+    var bar = JSON.parse(JSON.stringify(Util.isPlainObject(config) ? config : {}))
+    groupsAside = ThemeLayoutModel.read(bar, theme.name, theme.does).aside.map(function(entry) { return entry.group })
+    return bar
+  }
+
   property var edits: []
   // The host's config under the queued edits: a failed write restores it.
   property var host: null
@@ -77,8 +99,13 @@ QtObject {
   function mutate(mutator) {
     var six = SectionsModel.sixSections(Util.barSections)
     return shell.mutateShellConfig(function(config) {
-      if (Util.isPlainObject(config.bar)) SectionsModel.read(config.bar)
-      try { mutator(config) } finally { if (Util.isPlainObject(config.bar)) SectionsModel.write(config.bar, six) }
+      if (!Util.isPlainObject(config.bar)) return mutator(config)
+      SectionsModel.read(config.bar)
+      var memo = ThemeLayoutModel.read(config.bar, theme.name, theme.does)
+      try { mutator(config) } finally {
+        ThemeLayoutModel.write(config.bar, memo)
+        SectionsModel.write(config.bar, six)
+      }
     })
   }
   function canWrite() { return !retired && shellCanWrite() && BarModel.ownsBarConfig(pending ? host : shown, barId) }
@@ -113,8 +140,10 @@ QtObject {
   // shell refuses is not tried again on the config it failed on.
   function delivered(config) {
     if (applying) return false
+    var given = JSON.stringify(config)
+    config = readConfig(config)
     var mend = !retired && shellCanWrite() && BarModel.ownsBarConfig(config, barId) ? healFor(config) : null
-    if (!pending && !mend) return false
+    if (!pending && !mend && JSON.stringify(config) === given) return false
     host = config
     if (mend) queue(mend)
     showEdits()

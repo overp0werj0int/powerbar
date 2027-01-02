@@ -39,6 +39,13 @@ function roundingMax(barSize, spacingScale) {
   return Math.max(1, Math.ceil((Number(barSize) || 0) / 2 / scale))
 }
 
+// Whether a theme's picture frame suits the bar's surface. The picture is made
+// for cards and brings their fill along, so it goes only round a solid bar of
+// that colour: on any other it would paint over the surface the text is for.
+function frameFits(surface, card) {
+  return surface.a >= 0.99 && ["r", "g", "b"].every(function(part) { return Math.abs(surface[part] - card[part]) <= 0.06 })
+}
+
 // Resolve old per-surface settings once, using the main bar as the baseline.
 // themeOpacity (0–1): the theme's own bar background alpha, used when no
 // opacity is set (Omarchy's bar draws its theme background as it is).

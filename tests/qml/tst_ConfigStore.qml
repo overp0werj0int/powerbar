@@ -65,6 +65,25 @@ TestCase {
     compare(shell.config.plugins.length, 1, "the rest of the config is the host's")
     verify(!store.pending)
   }
+  // A theme that arranges the bar: the user's groups are not shown there, and
+  // a write neither drops them nor saves the theme's layout as changed.
+  function test_themeLayoutKeepsTheUsersGroups() {
+    var groups = [{ id: "g", section: "right", items: ["pw-a"] }]
+    var layout = { left: [{ id: "omarchy.menu", powerbarVisibility: "hidden" }], centerBegin: [], center: [], centerEnd: [], right: [] }
+    store.themeOf = function() { return { name: "t", does: { layout: true, dock: false } } }
+    shell.config = { version: 1, bar: { id: "p0werj0int.powerbar", layout: layout, powerbarGroups: groups } }
+    host.deliver(shell.config.bar)
+    compare(host.barConfig.powerbarGroups.length, 0)
+    compare(host.barConfig.layout.left[0].powerbarVisibility, undefined)
+    compare(store.groupsAside.length, 1)
+    compare(store.layoutOwner, "t")
+    compare(shell.writes, 0, "showing it writes nothing")
+    verify(set("style", "flat"))
+    tryCompare(shell, "writes", 1)
+    compare(JSON.stringify(shell.config.bar.powerbarGroups), JSON.stringify(groups))
+    compare(JSON.stringify(shell.config.bar.layout), JSON.stringify(layout))
+    store.themeOf = null
+  }
   function test_waitsWhileUnsettled() {
     store.settled = false
     set("spacing", 2)

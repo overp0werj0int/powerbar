@@ -5,6 +5,21 @@
 - Works with Omarchy r10133, which adds `qs.Ui.KeyCap`. Powerbar's own keycap
   component (`KeyCap.qml`) is now `KeyBadge.qml`, so Omarchy's type no longer
   shadows it or stops the bar from loading.
+- **Supertheme support.** Powerbar stays on under themes that arrange the bar
+  themselves (Omarchy 95, OmacOS 9, OmacOS X, Omadore 64, Omiga Workbench).
+  Omarchy used to put its own bar back there.
+  - The bar shows the theme's widgets where the theme puts them. Changes you
+    make there are kept for that theme, and your own layout and groups stay as
+    they are.
+  - `omarchy bar reset` while such a theme is on keeps Omarchy's bar for it.
+  - A theme's line along the bar and its pinstripes are drawn, as on Omarchy's
+    bar.
+  - The menu bar, the window list and the screen title are no longer cut at
+    160 px, and the active window widget keeps its divider and its width.
+  - A theme's picture frame no longer covers islands in another colour than
+    their text is for (Gameboy).
+  - Groups in the center move to the right, as its widgets do, while a theme
+    has the dock in the bar.
 
 ## 0.11.0 — 2026-12-28
 

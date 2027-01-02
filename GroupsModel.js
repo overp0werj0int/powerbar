@@ -139,9 +139,10 @@ function groups(bar, gone) {
 // in the picker, a replaced image, a dissolved group's. names: the folder's
 // file names; dir: the folder. → full paths. Only plain names inside it are
 // ever returned, so an image a group uses from elsewhere is never touched.
-function unreferencedIcons(names, bar, dir) {
+// aside: groups of another layout, not in this bar config (ThemeLayoutModel).
+function unreferencedIcons(names, bar, dir, aside) {
   var used = {}
-  groups(bar).forEach(function(g) { if (g.iconImage) used[g.iconImage] = true })
+  groups(bar).concat(groups({ powerbarGroups: aside })).forEach(function(g) { if (g.iconImage) used[g.iconImage] = true })
   return (names || []).map(function(n) { return String(n).trim() }).filter(function(n) {
     return n && n.indexOf("/") < 0 && n.charAt(0) !== "." && !used[dir + "/" + n]
   }).map(function(n) { return dir + "/" + n })

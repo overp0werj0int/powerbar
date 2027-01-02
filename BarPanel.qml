@@ -1220,6 +1220,7 @@ PanelWindow {
     shadowOpacity: root.surfaceEffects.shadowOpacity
     radius: 0
     borderSpec: Border.none()
+    ThemeEdge { visible: root.flat && !barWindow.notchLook }
   }
   // A floating bar: one continuous surface, held off the edges like islands.
   EffectSurface {
@@ -1244,6 +1245,7 @@ PanelWindow {
     bottomLeftRadius: barWindow.shelfSquares(floatSurface, "bl") ? 0 : undefined
     bottomRightRadius: barWindow.shelfSquares(floatSurface, "br") ? 0 : undefined
     borderSpec: root.islandBorder
+    ThemeEdge { edge: false; inset: Border.top(floatSurface.borderSpec); radius: Math.max(0, floatSurface.radius - inset) }
   }
   // On the notched screen it dips round the camera and follows the
   // screen's top corners, a gap off both (LOOK-147).

@@ -10,6 +10,11 @@ var TYPICAL_GLYPH = 12
 var MAX_INK = 160
 var GLYPH_INK = 16
 
+// Omarchy's widgets that limit their own length: cutting them at MAX_INK would
+// drop menus, a window's title or the end of a fixed line.
+var WHOLE_WIDGETS = ["omarchy.menu-bar", "omarchy.screen-title", "omarchy.window-list"]
+function capsText(id) { return WHOLE_WIDGETS.indexOf(String(id)) < 0 }
+
 // Tokens for a bar `bar` px thick.
 //   o.bar       thickness across the bar
 //   o.spacing   Space between widgets (widens gutters and gaps, never cells)

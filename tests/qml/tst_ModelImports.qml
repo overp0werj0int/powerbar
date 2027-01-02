@@ -8,6 +8,7 @@ import "../../HealModel.js" as HealModel
 import "../../ManagedModel.js" as ManagedModel
 import "../../PreferencesModel.js" as PreferencesModel
 import "../../RenderModel.js" as RenderModel
+import "../../ThemeLayoutModel.js" as ThemeLayoutModel
 import "../../TrayItemsModel.js" as TrayItemsModel
 import "../../ZoneFitModel.js" as ZoneFitModel
 
@@ -31,6 +32,11 @@ TestCase {
     compare(TrayItemsModel.entries({ centerEnd: [{ type: "trayItem", item: "x" }] }).length, 1)
     compare(HealModel.heal({ layout: layout(), powerbarVisibilityDefault: "shown" }, { previous: layout(), theme: "nord" }), null)
     compare(HealModel.heal({ layout: layout() }, { previous: layout(), thirdParty: function(entry) { return entry.id === "a" } }).entries[0].keys.powerbarVisibility, "managed")
+  }
+  function test_themeLayout() {
+    var bar = { layout: layout() }
+    ThemeLayoutModel.read(bar, "t", { layout: true })
+    compare(bar.layout.centerEnd[0].powerbarInstance, "theme-t-a")
   }
   function test_visibilityModes() {
     compare(CliModel.widgetPatch({ visibility: "x" }, {}).error, "visibility is one of shown, managed, hidden")
