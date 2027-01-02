@@ -231,15 +231,20 @@ Item {
     onShow: function(config) { root.barConfig = JSON.parse(JSON.stringify(config)) }
     onFailed: root.configWriteFailed()
   }
-  // The theme's own say over the bar (ThemeLayoutModel), read from disk as the
-  // host hands a config over: it has just read the same files itself.
-  // blockAllReads, as blockLoading alone answers a reload with the last text.
-  FileView { id: themeOnBarName; path: root.stateHome + "/omarchy/current/theme.name"; blockAllReads: true; printErrors: false }
-  FileView { id: themeOnBarFile; path: root.stateHome + "/omarchy/current/theme/unpacked/shell.json"; blockAllReads: true; printErrors: false }
+  // What the disk says of the theme and the bar (ThemeLayoutModel.onDisk), read
+  // as the host hands a config over. blockAllReads, as blockLoading alone
+  // answers a reload with the last text.
+  component DiskText: FileView {
+    blockAllReads: true
+    printErrors: false
+    function now() { reload(); return String(text() || "") }
+  }
+  DiskText { id: diskThemeName; path: root.stateHome + "/omarchy/current/theme.name" }
+  DiskText { id: diskThemeBar; path: root.stateHome + "/omarchy/current/theme/unpacked/shell.json" }
+  DiskText { id: diskThemeEdits; path: root.stateHome + "/omarchy/theme-layout-edits.json" }
+  DiskText { id: diskOwnConfig; path: root.home + "/.config/omarchy/shell.json" }
   function themeOnBar() {
-    themeOnBarName.reload()
-    themeOnBarFile.reload()
-    return { name: String(themeOnBarName.text() || "").trim(), does: ThemeLayoutModel.effect(themeOnBarFile.text()) }
+    return ThemeLayoutModel.onDisk(diskThemeName.now().trim(), diskThemeBar.now(), diskThemeEdits.now(), diskOwnConfig.now())
   }
   // Groups made on another layout than the one shown: they stay in the config.
   readonly property var groupsAside: configStore.groupsAside
@@ -603,7 +608,7 @@ Item {
   // just read, zoneModesSaved once their copy is saved.
   function healEdit(bar, extra) {
     var plan = HealModel.heal(bar, {
-      previous: shownLayoutOwner === configStore.layoutOwner ? shownLayout : null, theme: themeName, thirdParty: thirdPartyEntry, newInstance: newInstanceKey,
+      previous: shownLayouts[configStore.layoutOwner] || null, ownLayout: !configStore.layoutOwner, theme: themeName, thirdParty: thirdPartyEntry, newInstance: newInstanceKey,
       installedThemes: extra && extra.installedThemes, zoneModesSaved: extra && extra.zoneModesSaved
     })
     return plan ? function(config) { HealModel.apply(config.bar, plan) } : null
@@ -1039,7 +1044,9 @@ Item {
     printErrors: false
     onLoaded: root.themeName = String(text() || "").trim()
     onLoadFailed: root.themeName = ""
-    onFileChanged: reload()
+    // Edits still queued belong to the theme that goes: saved while the shell
+    // holds its config.
+    onFileChanged: { configStore.flush(); reload() }
   }
   readonly property var foregroundPair: AppearanceModel.textPair(themeForeground, themeContrastForeground)
   // Over a transparent bar (Omarchy's `bar.transparent`), the colour Omarchy
@@ -2564,8 +2571,7 @@ Item {
     // edits wait to be written they show on top of it: the store shows it.
     if (configStore.delivered(barConfig)) return
     applyBarConfig()
-    shownLayout = JSON.parse(JSON.stringify(barConfig && barConfig.layout || {}))
-    shownLayoutOwner = configStore.layoutOwner
+    shownLayouts[configStore.layoutOwner] = JSON.parse(JSON.stringify(barConfig && barConfig.layout || {}))
   }
   // An owned Timer rather than a Qt.callLater closure: it stops with the bar
   // (Component.onDestruction), so no listing starts on a bar the host is
@@ -2595,9 +2601,8 @@ Item {
   // The layout last shown: where keys another writer dropped come back from
   // (HealModel; Omarchy's updateEntryInline keeps only a widget's id and
   // settings, INTEG-148).
-  property var shownLayout: null
-  // Whose it was (ConfigStore layoutOwner): keys never cross between layouts.
-  property string shownLayoutOwner: ""
+  // Each by its owner (ConfigStore layoutOwner): keys never cross between them.
+  readonly property var shownLayouts: ({})
 
   function layoutEntries(list) {
     var serial = barConfigSerial

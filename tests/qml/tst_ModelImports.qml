@@ -35,7 +35,7 @@ TestCase {
   }
   function test_themeLayout() {
     var bar = { layout: layout() }
-    ThemeLayoutModel.read(bar, "t", { layout: true })
+    ThemeLayoutModel.read(bar, "t", false)
     compare(bar.layout.centerEnd[0].powerbarInstance, "theme-t-a")
   }
   function test_visibilityModes() {

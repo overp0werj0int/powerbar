@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import "../../"
+import "../../ThemeLayoutModel.js" as ThemeLayoutModel
 
 TestCase {
   id: test
@@ -65,14 +66,29 @@ TestCase {
     compare(shell.config.plugins.length, 1, "the rest of the config is the host's")
     verify(!store.pending)
   }
-  // A theme that arranges the bar: the user's groups are not shown there, and
-  // a write neither drops them nor saves the theme's layout as changed.
-  function test_themeLayoutKeepsTheUsersGroups() {
-    var groups = [{ id: "g", section: "right", items: ["pw-a"] }]
-    var layout = { left: [{ id: "omarchy.menu", powerbarVisibility: "hidden" }], centerBegin: [], center: [], centerEnd: [], right: [] }
-    store.themeOf = function() { return { name: "t", does: { layout: true, dock: false } } }
-    shell.config = { version: 1, bar: { id: "p0werj0int.powerbar", layout: layout, powerbarGroups: groups } }
+  // Under a theme that arranges the bar. `now.name` is the disk's theme: "t"
+  // lists one menu, any other leaves the bar be.
+  QtObject { id: now; property string name: ""; property var own: null }
+  readonly property var groups: [{ id: "g", section: "right", items: ["pw-a"] }]
+  function zones(left, right) { return { left: left, centerBegin: [], center: [], centerEnd: [], right: right } }
+  readonly property var ownBar: ({ id: "p0werj0int.powerbar", powerbarGroups: groups,
+    layout: zones([], [{ id: "x.a", powerbarInstance: "pw-a", powerbarVisibility: "hidden" }]) })
+  readonly property var themeBar: ({ id: "p0werj0int.powerbar", powerbarGroups: groups,
+    layout: zones([{ id: "omarchy.menu", powerbarVisibility: "hidden" }], []) })
+  function useTheme(name, bar) {
+    now.name = name
+    store.themeOf = function() {
+      return ThemeLayoutModel.onDisk(now.name, now.name === "t" ? JSON.stringify({ bar: { layout: { left: ["omarchy.menu"] }, id: null } }) : "",
+        "", JSON.stringify({ version: 1, bar: ownBar }))
+    }
+    shell.config = { version: 1, bar: JSON.parse(JSON.stringify(bar)) }
     host.deliver(shell.config.bar)
+  }
+  function cleanup() { store.themeOf = null }
+  // The user's groups are not shown there, and a write neither drops them nor
+  // saves the theme's layout as changed.
+  function test_themeLayoutKeepsTheUsersGroups() {
+    useTheme("t", themeBar)
     compare(host.barConfig.powerbarGroups.length, 0)
     compare(host.barConfig.layout.left[0].powerbarVisibility, undefined)
     compare(store.groupsAside.length, 1)
@@ -81,8 +97,47 @@ TestCase {
     verify(set("style", "flat"))
     tryCompare(shell, "writes", 1)
     compare(JSON.stringify(shell.config.bar.powerbarGroups), JSON.stringify(groups))
-    compare(JSON.stringify(shell.config.bar.layout), JSON.stringify(layout))
-    store.themeOf = null
+    compare(JSON.stringify(shell.config.bar.layout), JSON.stringify(themeBar.layout))
+  }
+  // `omarchy update` shows the user's own layout while the disk names the theme.
+  function test_ownLayoutUnderAThemeSetAside() {
+    useTheme("t", themeBar)
+    useTheme("t", ownBar)
+    compare(store.layoutOwner, "")
+    compare(host.barConfig.powerbarGroups.length, 1)
+    verify(store.write(function(config) { config.bar.layout.left.push({ id: "x.b", powerbarInstance: "pw-b" }) }))
+    tryCompare(shell, "writes", 1)
+    compare(JSON.stringify(shell.config.bar.layout.right), JSON.stringify(ownBar.layout.right))
+    compare(JSON.stringify(shell.config.bar.powerbarGroups), JSON.stringify(groups))
+    compare(store.layoutOwner, "", "its own write reads back as the user's")
+  }
+  // The disk names the next theme before the shell has read it.
+  function test_themeLayoutUntilTheShellReadsTheNext() {
+    useTheme("t", themeBar)
+    useTheme("nord", themeBar)
+    compare(store.layoutOwner, "t")
+    compare(host.barConfig.powerbarGroups.length, 0, "the user's groups are not held against it")
+    useTheme("nord", ownBar)
+    compare(store.layoutOwner, "")
+    compare(host.barConfig.powerbarGroups.length, 1)
+  }
+  // An edit is saved on the layout it was made on, or not at all.
+  function test_editNeverRunsOnAnotherLayout() {
+    useTheme("nord", ownBar)
+    store.settled = false
+    store.write(function(config) { config.bar.powerbarGroups = [] })
+    useTheme("t", themeBar)
+    compare(store.pending, false)
+    store.settled = true
+    compare(JSON.stringify(shell.config.bar.powerbarGroups), JSON.stringify(groups))
+    useTheme("nord", ownBar)
+    store.settled = false
+    store.write(function(config) { config.bar.powerbarGroups = [] })
+    shell.config = { version: 1, bar: JSON.parse(JSON.stringify(themeBar)) }
+    now.name = "t"
+    store.flush()
+    store.settled = true
+    compare(JSON.stringify(shell.config.bar.powerbarGroups), JSON.stringify(groups), "the shell moved on first")
   }
   function test_waitsWhileUnsettled() {
     store.settled = false

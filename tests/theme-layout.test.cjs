@@ -7,8 +7,6 @@ const T = load('ThemeLayoutModel.js');
 const H = load('HealModel.js');
 
 const copy = v => JSON.parse(JSON.stringify(v));
-const does = { layout: true, dock: false };
-const none = { layout: false, dock: false };
 const sections = lists => ({ left: [], centerBegin: [], center: [], centerEnd: [], right: [], tray: [], ...lists });
 const groups = [{ id: 'g1', label: 'Sound', section: 'right', before: 'pw-a', items: ['pw-a', 'pw-b'] }];
 const own = () => ({ id: 'p0werj0int.powerbar', powerbarVisibilityDefault: 'shown', powerbarGroups: copy(groups),
@@ -18,12 +16,44 @@ const own = () => ({ id: 'p0werj0int.powerbar', powerbarVisibilityDefault: 'show
 const themed = () => ({ ...own(), layout: sections({
   left: [{ id: 'omarchy.menu', powerbarInstance: 'pw-m', powerbarVisibility: 'hidden', label: 'Start' }, { id: 'omarchy.window-list' }],
   right: [{ id: 'omarchy.audio', powerbarInstance: 'pw-a', powerbarVisibility: 'managed' }, { id: 'omarchy.clock', format: 'h:mm AP' }] }) });
-const read = (bar, name = 'omarchy-95', effect = does) => { const memo = T.read(bar, name, effect); return { bar, memo }; };
+const read = (bar, owner = 'omarchy-95') => { const memo = T.read(bar, owner, false); return { bar, memo }; };
 
-test('the effect of a theme is read from its unpacked shell.json', () => {
-  assert.deepEqual(T.effect('{"bar":{"layout":{"left":[]},"id":null},"dock":{"position":"bar"}}'), { layout: true, dock: false });
-  assert.deepEqual(T.effect('{"bar":{"widgets":[]},"dock":{"position":"bar"}}'), { layout: false, dock: true });
-  for (const text of ['', 'not json', 'null', '{"bar":null}', '[]']) assert.deepEqual(T.effect(text), none, text);
+// The disk under a theme that lists widgets, under one that doesn't, and a
+// user's own shell.json.
+const placed = JSON.stringify({ bar: { layout: { left: ['omarchy.menu', 'omarchy.window-list'], right: [{ id: 'omarchy.audio' }, { id: 'omarchy.clock' }] }, id: null } });
+const disk = (name, theme, edits = '', mine = own()) => T.onDisk(name, theme, edits, JSON.stringify({ version: 1, bar: mine }));
+const on95 = (edits, mine) => disk('omarchy-95', placed, edits, mine);
+const fresh = { owner: '', widgets: '' };
+const after = (owner, bar) => ({ owner, widgets: T.widgetsOf(bar.layout) });
+
+test('what a theme does to the bar is read from its unpacked shell.json', () => {
+  const does = text => { const d = T.onDisk('t', text, '', ''); return [d.layout, d.dock]; };
+  assert.deepEqual(does('{"bar":{"layout":{"left":[]},"id":null},"dock":{"position":"bar"}}'), [true, false]);
+  assert.deepEqual(does('{"bar":{"widgets":[]},"dock":{"position":"bar"}}'), [false, true]);
+  for (const text of ['', 'not json', 'null', '{"bar":null}', '[]', undefined]) assert.deepEqual(does(text), [false, false], text);
+});
+
+test('a layout is the theme\'s when it holds the theme\'s widgets, or an edit of them', () => {
+  assert.equal(T.ownerOf(themed().layout, on95(), fresh), 'omarchy-95');
+  const edit = sections({ right: [{ id: 'x.only' }] });
+  assert.equal(T.ownerOf(edit, on95(JSON.stringify({ 'omarchy-95': { bar: { layout: edit } } })), fresh), 'omarchy-95', 'as the edits file has it');
+  const byPowerbar = read(themed()).bar; byPowerbar.layout.left.pop();
+  assert.equal(T.ownerOf(byPowerbar.layout, on95(), fresh), 'omarchy-95', 'by its instances');
+  assert.equal(T.ownerOf(edit, on95(), after('omarchy-95', themed())), 'omarchy-95', 'changed by a command, the file not written yet');
+});
+
+test('the user\'s own layout is theirs whatever theme the disk names', () => {
+  assert.equal(T.ownerOf(own().layout, disk('nord', ''), fresh), '');
+  assert.equal(T.ownerOf(own().layout, on95(), fresh), '', 'omarchy update sets the theme aside');
+  const edited = own(); edited.layout.left.push({ id: 'x.new' });
+  assert.equal(T.ownerOf(edited.layout, on95(), after('', edited)), '', 'just written by Powerbar, the file not yet');
+});
+
+test('a theme\'s layout stays its own until the shell has read the next theme\'s files', () => {
+  assert.equal(T.ownerOf(themed().layout, disk('nord', ''), after('omarchy-95', themed())), 'omarchy-95');
+  assert.equal(T.ownerOf(own().layout, disk('nord', ''), after('omarchy-95', themed())), '');
+  const same = themed();
+  assert.equal(T.ownerOf(same.layout, disk('nord', '', '', same), after('omarchy-95', same)), '', 'the user\'s own has the same widgets');
 });
 
 test('the theme\'s widgets show as placed, whatever the user hid or folded', () => {
@@ -81,10 +111,10 @@ test('reading twice changes nothing', () => {
 
 test('the user\'s own layout is untouched, and a theme\'s groups stay out of it', () => {
   const plain = own(), before = copy(plain);
-  T.write(plain, T.read(plain, 'nord', none));
+  T.write(plain, T.read(plain, '', false));
   assert.deepEqual(plain, before);
   const mixed = own(); mixed.powerbarGroups.unshift({ id: 'g95', theme: 'omarchy-95', items: ['theme-omarchy-95-omarchy.audio'] });
-  const full = copy(mixed), memo = T.read(mixed, 'nord', none);
+  const full = copy(mixed), memo = T.read(mixed, '', false);
   assert.deepEqual(mixed.powerbarGroups, groups);
   assert.equal(H.heal(mixed, { thirdParty: () => false, newInstance: () => 'n' }), null);
   T.write(mixed, memo);
@@ -93,20 +123,26 @@ test('the user\'s own layout is untouched, and a theme\'s groups stay out of it'
 
 test('a config without groups gets no groups key', () => {
   const bar = themed(); delete bar.powerbarGroups;
-  T.write(bar, T.read(bar, 'omarchy-95', does));
+  T.write(bar, T.read(bar, 'omarchy-95', false));
   assert.ok(!('powerbarGroups' in bar));
 });
 
 test('under a dock in the bar the center\'s groups show on the right and are saved where they were', () => {
   const bar = own();
   bar.powerbarGroups = [{ id: 'c', section: 'centerBegin', before: 'pw-a', items: ['pw-a'] }, { id: 'd', section: 'left', items: ['pw-m'] }];
-  const saved = copy(bar.powerbarGroups), dock = { layout: false, dock: true };
-  const memo = T.read(bar, 'bound', dock);
+  const saved = copy(bar.powerbarGroups);
+  const memo = T.read(bar, '', true);
   assert.deepEqual(bar.powerbarGroups.map(g => g.section), ['right', 'left']);
   T.write(bar, memo);
   assert.deepEqual(bar.powerbarGroups, saved);
-  const moved = copy(bar), again = T.read(moved, 'bound', dock);
+  const moved = copy(bar), again = T.read(moved, '', true);
   moved.powerbarGroups[0].section = 'left';
   T.write(moved, again);
   assert.equal(moved.powerbarGroups[0].section, 'left');
+});
+
+test('the visibility marker of an old config waits for the user\'s own layout', () => {
+  const old = themed(); delete old.powerbarVisibilityDefault;
+  const plan = H.heal(read(old).bar, { ownLayout: false, thirdParty: () => true, newInstance: () => 'n' });
+  assert.ok(!plan || !plan.marker);
 });

@@ -22,4 +22,6 @@ jq -e --arg id "$id" '.bar.id == $id' "$HOME/.config/omarchy/shell.json" >/dev/n
 if [ -s "$edits" ]; then
   jq -e --arg theme "$theme" '(.[$theme].bar // {}) | has("id") | not' "$edits" >/dev/null 2>&1 || exit 0
 fi
+# Omarchy saves it for the theme of the moment: only while that is still this one.
+[ "$(cat -- "$state/current/theme.name" 2>/dev/null)" = "$theme" ] || exit 0
 exec omarchy-bar use "$id"

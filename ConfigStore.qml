@@ -62,22 +62,31 @@ QtObject {
   // bar would show: the host's with the queued edits on top), or null.
   property var heal: null
 
-  // function(): { name, does }, the current theme and its effect on the bar
-  // (ThemeLayoutModel.effect). Asked at each config from the host, and kept
-  // for the writes until the next: the shell's config is that theme's.
+  // function(): what the disk says of the theme (ThemeLayoutModel.onDisk).
   property var themeOf: null
-  property var theme: ({ name: "", does: null })
   // The theme whose layout the bar shows, "" for the user's own.
-  readonly property string layoutOwner: theme.does && theme.does.layout ? theme.name : ""
+  property string layoutOwner: ""
+  property var lastRead: ({ owner: "", widgets: "" })
+  // Reads a bar config for the theme, in place: each one, and the shell's own
+  // at each write, is asked whose layout it holds (ThemeLayoutModel.ownerOf).
+  function readLayout(bar) {
+    var disk = typeof themeOf === "function" ? themeOf() : ThemeLayoutModel.onDisk()
+    var owner = ThemeLayoutModel.ownerOf(bar.layout, disk, lastRead)
+    lastRead = { owner: owner, widgets: ThemeLayoutModel.widgetsOf(bar.layout) }
+    return ThemeLayoutModel.read(bar, owner, disk.dock)
+  }
   // The groups made on another layout than the one shown.
   property var groupsAside: []
   function readConfig(config) {
-    theme = typeof themeOf === "function" ? themeOf() : { name: "", does: null }
     var bar = JSON.parse(JSON.stringify(Util.isPlainObject(config) ? config : {}))
-    groupsAside = ThemeLayoutModel.read(bar, theme.name, theme.does).aside.map(function(entry) { return entry.group })
+    var memo = readLayout(bar)
+    layoutOwner = memo.owner
+    groupsAside = memo.aside.map(function(entry) { return entry.group })
     return bar
   }
 
+  // The queue: { run: the mutator, owner: whose layout it was made on }. An
+  // edit never runs on another layout, whose widgets and groups it would miss.
   property var edits: []
   // The host's config under the queued edits: a failed write restores it.
   property var host: null
@@ -99,11 +108,12 @@ QtObject {
   function mutate(mutator) {
     var six = SectionsModel.sixSections(Util.barSections)
     return shell.mutateShellConfig(function(config) {
-      if (!Util.isPlainObject(config.bar)) return mutator(config)
+      if (!Util.isPlainObject(config.bar)) return mutator(config, "")
       SectionsModel.read(config.bar)
-      var memo = ThemeLayoutModel.read(config.bar, theme.name, theme.does)
-      try { mutator(config) } finally {
+      var memo = readLayout(config.bar)
+      try { mutator(config, memo.owner) } finally {
         ThemeLayoutModel.write(config.bar, memo)
+        lastRead = { owner: memo.owner, widgets: ThemeLayoutModel.widgetsOf(config.bar.layout) }
         SectionsModel.write(config.bar, six)
       }
     })
@@ -125,10 +135,10 @@ QtObject {
     if (!pending) host = shown
     queue(mutator)
     showEdits()
-    return edits.indexOf(mutator) >= 0
+    return edits.some(function(edit) { return edit.run === mutator })
   }
   function queue(mutator) {
-    edits = edits.concat([mutator])
+    edits = edits.concat([{ run: mutator, owner: layoutOwner }])
     lastEdit = Date.now()
     flushDelay.restart()
   }
@@ -142,6 +152,7 @@ QtObject {
     if (applying) return false
     var given = JSON.stringify(config)
     config = readConfig(config)
+    if (pending) edits = editsOn(layoutOwner, edits)
     var mend = !retired && shellCanWrite() && BarModel.ownsBarConfig(config, barId) ? healFor(config) : null
     if (!pending && !mend && JSON.stringify(config) === given) return false
     host = config
@@ -150,12 +161,20 @@ QtObject {
     return true
   }
 
-  // Each queued edit on the config, dropping (and naming) any that throws.
-  function runEdits(config) {
+  // The edits made on `owner`'s layout; the others go.
+  function editsOn(owner, list) {
+    var mine = list.filter(function(edit) { return edit.owner === owner })
+    if (mine.length < list.length)
+      console.warn("powerbar: the theme's bar layout changed before " + (list.length - mine.length) + " config change(s) were saved; dropped")
+    return mine
+  }
+
+  // Each edit on the config, dropping (and naming) any that throws.
+  function runEdits(list, config) {
     var kept = []
-    for (var edit of edits) {
+    for (var edit of list) {
       try {
-        edit(config)
+        edit.run(config)
         kept.push(edit)
       } catch (error) {
         console.warn("powerbar: a config change failed and was dropped: " + error)
@@ -179,7 +198,7 @@ QtObject {
   // A copy of a config with every queued edit applied: { bar, kept }.
   function withEdits(config) {
     var scoped = { bar: JSON.parse(JSON.stringify(Util.isPlainObject(config) ? config : {})) }
-    scoped.kept = runEdits(scoped)
+    scoped.kept = runEdits(edits, scoped)
     return scoped
   }
 
@@ -208,11 +227,7 @@ QtObject {
       failed()
       return
     }
-    var saved = !retired && shellCanWrite() && mutate(function(config) {
-      for (var edit of queued) {
-        try { edit(config) } catch (error) { console.warn("powerbar: a config change failed and was dropped: " + error) }
-      }
-    }) !== false
+    var saved = !retired && shellCanWrite() && mutate(function(config, owner) { runEdits(editsOn(owner, queued), config) }) !== false
     if (!saved) {
       console.warn("powerbar: the shell did not save " + queued.length + " change(s) to shell.json; the bar shows the saved config again")
       showConfig(restore)

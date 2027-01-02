@@ -26,15 +26,42 @@ function list(value) { return Array.isArray(value) ? value : [] }
 function copy(value) { return value === undefined ? undefined : JSON.parse(JSON.stringify(value)) }
 function same(a, b) { return JSON.stringify(a) === JSON.stringify(b) }
 
-// What the theme's unpacked shell.json (its text) does to the bar:
-// { layout: it lists the bar's widgets, dock: it puts the dock in the bar }.
-function effect(text) {
-  var theme = null
-  try { theme = JSON.parse(String(text || "")) } catch (e) { theme = null }
-  var bar = isObject(theme) && isObject(theme.bar) ? theme.bar : {}
-  var dock = isObject(theme) && isObject(theme.dock) ? theme.dock : {}
-  var layout = isObject(bar.layout)
-  return { layout: layout, dock: !layout && dock.position === "bar" }
+function parsed(text) {
+  try { var value = JSON.parse(String(text || "")); return isObject(value) ? value : {} } catch (e) { return {} }
+}
+function barOf(config) { return isObject(config) && isObject(config.bar) ? config.bar : {} }
+
+// What the disk says: the current theme's name, its unpacked shell.json, the
+// user's edits to themes and the user's own shell.json (texts).
+//   layout  the theme lists the bar's widgets
+//   dock    it puts the dock in the bar
+//   placed  the widgets it lists, and those of the user's edit to it (widgetsOf)
+//   own     the user's own widgets
+function onDisk(name, theme, edits, own) {
+  var config = parsed(theme), layout = barOf(config).layout
+  var edit = barOf(parsed(edits)[name]).layout
+  return {
+    name: String(name || ""),
+    layout: isObject(layout),
+    dock: !isObject(layout) && isObject(config.dock) && config.dock.position === "bar",
+    placed: [layout, edit].filter(isObject).map(widgetsOf),
+    own: widgetsOf(barOf(parsed(own)).layout)
+  }
+}
+// The widgets of a layout, wherever they stand, as one string.
+function widgetsOf(layout) { return entries(layout).map(SectionsModel.idOf).sort().join(" ") }
+
+// Whose layout a config holds: a theme's name, or "" for the user's own. The
+// disk alone can't say. Omarchy reads the theme's files one by one after a
+// switch, and shows the user's own layout under any theme while `omarchy
+// update` migrates it, so the layout is known by what is in it. `disk` is
+// onDisk()'s; `last` the { owner, widgets } this answered before.
+function ownerOf(layout, disk, last) {
+  var widgets = widgetsOf(layout), theme = disk.layout ? disk.name : ""
+  if (theme && (edited(layout, theme) || disk.placed.indexOf(widgets) >= 0)) return theme
+  if (last.owner && edited(layout, last.owner)) return last.owner
+  if (widgets === disk.own) return ""
+  return widgets === last.widgets ? last.owner : theme
 }
 
 function prefix(theme) { return "theme-" + theme + "-" }
@@ -61,14 +88,15 @@ function asPlaced(layout, theme) {
   })
 }
 
-// Reads a bar config in place. `theme`: the current theme's name, `does`: its
-// effect. Returns what write() needs. Reading a read config changes nothing.
-function read(bar, theme, does) {
-  var memo = { owner: does && does.layout && theme ? theme : "", aside: [], moved: {}, layout: null, read: null }
+// Reads a bar config in place. `owner`: whose layout it is (ownerOf), `dock`:
+// the theme puts the dock in the bar. Returns what write() needs. Reading a
+// read config changes nothing.
+function read(bar, owner, dock) {
+  var memo = { owner: owner || "", aside: [], moved: {}, layout: null, read: null }
   if (!isObject(bar)) return memo
-  if (memo.owner && isObject(bar.layout) && !edited(bar.layout, theme)) {
+  if (memo.owner && isObject(bar.layout) && !edited(bar.layout, owner)) {
     memo.layout = copy(bar.layout)
-    asPlaced(bar.layout, theme)
+    asPlaced(bar.layout, owner)
     memo.read = copy(bar.layout)
   }
   if (!Array.isArray(bar.powerbarGroups)) return memo
@@ -79,7 +107,7 @@ function read(bar, theme, does) {
   })
   if (memo.aside.length) bar.powerbarGroups = here
   var centerEmpty = SectionsModel.centerLists.every(function(name) { return !list(bar.layout && bar.layout[name]).length })
-  if (does && does.dock && centerEmpty) here.forEach(function(group) {
+  if (dock && centerEmpty) here.forEach(function(group) {
     if (!isObject(group) || SectionsModel.centerLists.indexOf(group.section) < 0) return
     memo.moved[group.id] = { section: group.section, before: group.before }
     group.section = "right"
