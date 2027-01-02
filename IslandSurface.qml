@@ -38,5 +38,11 @@ EffectSurface {
   bottomLeftRadius: squared("bl") ? 0 : undefined
   bottomRightRadius: squared("br") ? 0 : undefined
   borderSpec: root.notchMode || paintedBy ? Border.none() : root.islandBorder
+  ThemeEdge {
+    edge: false
+    visible: island.notchSide === "" && !island.paintedBy
+    inset: Border.top(island.borderSpec)
+    radius: Math.max(0, island.radius - inset)
+  }
   NotchEnd { visible: island.notchSide !== ""; side: island.notchSide; outerSquared: island.squared(island.notchSide === "left" ? "bl" : "br") }
 }

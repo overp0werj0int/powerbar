@@ -64,6 +64,10 @@ Storage: the look lives in `bar.powerbarAppearance` of shell.json: `all` (values
 
 - **LOOK-15** With `borders` false no border is drawn and "Border width" is disabled. Unset is not false: with nothing chosen the theme's own border shows. The flat strip never draws a border. Code: Bar.qml borderFor (`powerbarIslandBorders === false` gives Border.none).
 
+- **LOOK-157** On an opaque bar (`bar.background`, LOOK-140) the flat style draws the edge a theme gives the bar (`[shell.bar]` `border`), as Omarchy's bar does. The lines a theme draws over the bar's background (its `background-texture`, such as pinstripes) show in the flat, floating and islands styles. They are opaque, so they don't show once Surface is clearer than the theme's own bar. Neither shows on the notch's black zones. Code: ThemeEdge.qml.
+
+- **LOOK-158** A theme's picture frame for cards (`frame_image`) goes round islands, the floating bar and drawers only while the bar is solid and of the card's colour, since the picture brings the card's fill along. Otherwise, and with a "Border width" of your own, they get a plain line in the theme's border colour. Code: AppearanceModel.frameFits, Bar.qml themeIslandBorder, borderFor.
+
 - **LOOK-16** Shape > "Border width" (stored `borderWidth`) is clamped to 0.5 to 3 px in steps of 0.5; 0 gives 0.5 ("Hairline"), 4 gives 3, a non-number reads as 1. With none chosen the theme's border width is used. Code: AppearanceModel.ranges.borderWidth; Bar.qml borderFor.
 
 - **LOOK-17** Rounding and border settings apply the same way on a side bar: vertical islands use the same radius (capped at half the 28 px bar width) and border. Code: Bar.qml roundingFor, borderFor.

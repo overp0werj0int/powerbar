@@ -26,6 +26,7 @@ import "InlineQueue.js" as InlineQueue
 import "PresenceModel.js" as PresenceModel
 import "RenderModel.js" as RenderModel
 import "SectionsModel.js" as SectionsModel
+import "ThemeLayoutModel.js" as ThemeLayoutModel
 import "ZoneOrderModel.js" as ZoneOrderModel
 import "GlyphModel.js" as GlyphModel
 import "MotionModel.js" as MotionModel
@@ -223,12 +224,30 @@ Item {
     settled: root.configWriteSettled
     idle: !root.barInUse
     heal: root.healEdit
+    themeOf: root.themeOnBar
     // Qt 6.12 hands a `var` signal argument over as a reference wrapper whose
     // lists fail Array.isArray, so Omarchy's normalizeLayout would read an
     // empty layout and every widget would be rebuilt: take a plain copy.
     onShow: function(config) { root.barConfig = JSON.parse(JSON.stringify(config)) }
     onFailed: root.configWriteFailed()
   }
+  // What the disk says of the theme and the bar (ThemeLayoutModel.onDisk), read
+  // as the host hands a config over. blockAllReads, as blockLoading alone
+  // answers a reload with the last text.
+  component DiskText: FileView {
+    blockAllReads: true
+    printErrors: false
+    function now() { reload(); return String(text() || "") }
+  }
+  DiskText { id: diskThemeName; path: root.stateHome + "/omarchy/current/theme.name" }
+  DiskText { id: diskThemeBar; path: root.stateHome + "/omarchy/current/theme/unpacked/shell.json" }
+  DiskText { id: diskThemeEdits; path: root.stateHome + "/omarchy/theme-layout-edits.json" }
+  DiskText { id: diskOwnConfig; path: root.home + "/.config/omarchy/shell.json" }
+  function themeOnBar() {
+    return ThemeLayoutModel.onDisk(diskThemeName.now().trim(), diskThemeBar.now(), diskThemeEdits.now(), diskOwnConfig.now())
+  }
+  // Groups made on another layout than the one shown: they stay in the config.
+  readonly property var groupsAside: configStore.groupsAside
   function canWriteConfig() { return configStore.canWrite() }
   // Edits shown but not yet in shell.json.
   readonly property bool configPending: configStore.pending
@@ -454,7 +473,8 @@ Item {
     var keys = []
     for (var zone of SectionsModel.lists)
       for (var entry of ((barConfig.layout || {})[zone] || [])) if (entry && entry.powerbarInstance) keys.push(entry.powerbarInstance)
-    if (keys.length) store = GlyphModel.prune(store, keys)
+    // A theme's layout lists its own widgets alone: the user's keep theirs.
+    if (keys.length && !configStore.layoutOwner) store = GlyphModel.prune(store, keys)
     if (store === widgetGlyphs) return
     widgetGlyphs = store
     widgetGlyphStore.setText(JSON.stringify(store) + "\n")
@@ -588,7 +608,7 @@ Item {
   // just read, zoneModesSaved once their copy is saved.
   function healEdit(bar, extra) {
     var plan = HealModel.heal(bar, {
-      previous: shownLayout, theme: themeName, thirdParty: thirdPartyEntry, newInstance: newInstanceKey,
+      previous: shownLayouts[configStore.layoutOwner] || null, ownLayout: !configStore.layoutOwner, theme: themeName, thirdParty: thirdPartyEntry, newInstance: newInstanceKey,
       installedThemes: extra && extra.installedThemes, zoneModesSaved: extra && extra.zoneModesSaved
     })
     return plan ? function(config) { HealModel.apply(config.bar, plan) } : null
@@ -1024,7 +1044,9 @@ Item {
     printErrors: false
     onLoaded: root.themeName = String(text() || "").trim()
     onLoadFailed: root.themeName = ""
-    onFileChanged: reload()
+    // Edits still queued belong to the theme that goes: saved while the shell
+    // holds its config.
+    onFileChanged: { configStore.flush(); reload() }
   }
   readonly property var foregroundPair: AppearanceModel.textPair(themeForeground, themeContrastForeground)
   // Over a transparent bar (Omarchy's `bar.transparent`), the colour Omarchy
@@ -1374,6 +1396,8 @@ Item {
     // context before the object goes, and nothing may write after it.
     themesLater.stop()
     configStore.retire()
+    // A theme that arranges the bar takes it from Powerbar: take it back.
+    Quickshell.execDetached(["bash", pluginDir + "/ThemeKeep.sh", barId])
     for (var id in pluginBarApis) {
       root.releasePluginObjects(id)
       if (pluginBarApis[id] && typeof pluginBarApis[id].destroy === "function")
@@ -2423,7 +2447,12 @@ Item {
   function highlightInset(extent) { return Math.min(Style.space(3), Math.max(0, (extent - Style.space(16)) / 2)) }
   readonly property int barExtent: Math.ceil(barSize + (flat ? 0 : edgeGap * 2))
   readonly property real widgetSpacing: Style.space(AppearanceModel.clampTo(AppearanceModel.ranges.spacing, barConfig.powerbarSpacing))
-  readonly property var themeIslandBorder: Border.surfaceSpec("popups", "border", Commons.Color.popups.border, 1)
+  readonly property var themeIslandBorder: {
+    var spec = Border.surfaceSpec("popups", "border", Commons.Color.popups.border, 1)
+    return spec.image && !AppearanceModel.frameFits(mainSurfaceColor, Commons.Color.popups.background) ? plainBorder(spec) : spec
+  }
+  // A line in the colour of a theme's picture frame (AppearanceModel.frameFits).
+  function plainBorder(spec) { return Border.flat(spec.color, 1) }
   // The notch mode's zones take the camera's corners (notchCorners), not the
   // rounding setting.
   readonly property real islandRounding: notchMode ? Math.min(notchCorners.radius, barSize / 2) : roundingFor(appearanceConfig)
@@ -2449,8 +2478,9 @@ Item {
   function borderFor(config) {
     var c = config || {}
     if (c.powerbarIslandBorders === false) return Border.none()
-    var spec = JSON.parse(JSON.stringify(themeIslandBorder))
     var custom = typeof c.powerbarIslandBorderWidth === "number"
+    // A picture frame has one width, its own.
+    var spec = JSON.parse(JSON.stringify(custom && themeIslandBorder.image ? plainBorder(themeIslandBorder) : themeIslandBorder))
     for (var side in spec.widths) {
       spec.widths[side] = (custom ? Style.spaceReal(AppearanceModel.clampTo(AppearanceModel.ranges.borderWidth, c.powerbarIslandBorderWidth)) : spec.widths[side])
     }
@@ -2541,7 +2571,7 @@ Item {
     // edits wait to be written they show on top of it: the store shows it.
     if (configStore.delivered(barConfig)) return
     applyBarConfig()
-    shownLayout = JSON.parse(JSON.stringify(barConfig && barConfig.layout || {}))
+    shownLayouts[configStore.layoutOwner] = JSON.parse(JSON.stringify(barConfig && barConfig.layout || {}))
   }
   // An owned Timer rather than a Qt.callLater closure: it stops with the bar
   // (Component.onDestruction), so no listing starts on a bar the host is
@@ -2571,7 +2601,8 @@ Item {
   // The layout last shown: where keys another writer dropped come back from
   // (HealModel; Omarchy's updateEntryInline keeps only a widget's id and
   // settings, INTEG-148).
-  property var shownLayout: null
+  // Each by its owner (ConfigStore layoutOwner): keys never cross between them.
+  readonly property var shownLayouts: ({})
 
   function layoutEntries(list) {
     var serial = barConfigSerial

@@ -281,3 +281,10 @@ test('highlights on the bar deepen as its surface clears', () => {
   assert.equal(model.highlightAlpha(0.5, 0), 0.5, 'never lighter than Omarchy\'s');
   assert.equal(model.highlightAlpha(0.08, undefined), 0.08, 'unknown reads as opaque');
 });
+
+test('a picture frame goes only round a solid bar of the card\'s colour', () => {
+  const card = { r: 0.05, g: 0.18, b: 0.34, a: 1 };
+  assert.equal(model.frameFits({ ...card }, card), true);
+  assert.equal(model.frameFits({ ...card, a: 0.8 }, card), false, 'the picture would fill a clear surface');
+  assert.equal(model.frameFits({ r: 0.33, g: 0.33, b: 0.38, a: 1 }, { r: 0.65, g: 0.73, b: 0.22, a: 1 }), false, 'another colour than the text is for');
+});

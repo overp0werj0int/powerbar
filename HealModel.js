@@ -34,8 +34,8 @@ function copy(value) { return value === undefined ? undefined : JSON.parse(JSON.
 
 // ctx: previous: the layout the bar showed before (where lost keys come back
 // from); theme: the current theme's name; thirdParty(entry): not from Omarchy;
-// newInstance(): a new instance key; installedThemes: the installed themes,
-// only from a listing just read; zoneModesSaved: the zone modes' copy is saved.
+// ownLayout: false on a theme's layout; newInstance(): a new instance key;
+// installedThemes: the installed themes, only from a listing just read; zoneModesSaved: the zone modes' copy is saved.
 // → a plan, or null when there is nothing to write.
 function heal(bar, ctx) {
   if (!isPlainObject(bar)) return null
@@ -48,7 +48,8 @@ function heal(bar, ctx) {
     // Before the marker and the ids, which would make a fresh config look
     // like one Powerbar ran on.
     plan.offer = !ManagedModel.powerbarHasRun(healed)
-    plan.marker = ManagedModel.healVisibility(healed, c.thirdParty)
+    // The marker is the user's own config's: a theme's layout says nothing of it.
+    if (c.ownLayout !== false) plan.marker = ManagedModel.healVisibility(healed, c.thirdParty)
     assignInstances(healed.layout, c.newInstance)
     plan.entries = entrySteps(original.layout, healed.layout)
   }

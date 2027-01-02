@@ -46,6 +46,11 @@ test('a glyph longer than its cell gets room for all of its ink', () => {
     assert.equal(cell.place(k, 11, true).cell, k.cell);
   }
 });
+test('widgets that limit their own length are never cut', () => {
+  for (const id of ['omarchy.menu-bar', 'omarchy.screen-title', 'omarchy.window-list']) assert.equal(cell.capsText(id), false, id);
+  for (const id of ['omarchy.active-window', 'omarchy.media', 'someone.title']) assert.equal(cell.capsText(id), true, id);
+});
+
 test('only free text is capped; compounds and vertical stacks keep their length', () => {
   const k = cell.tokens({ bar: 40 });
   assert.equal(cell.place(k, 196, false).shown, 160);

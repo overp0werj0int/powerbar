@@ -240,8 +240,11 @@ AnimatedSlot {
     measureKept[name] = next
     return next
   }
+  // A title that holds a width of its own whatever it says (the active window
+  // widget's minWidth) fills its box: its divider stands at the box's edge.
+  readonly property bool fixedRoom: !root.vertical && !!activeItem && activeItem.minLabelWidth > 0
   readonly property var measuredInk: kept("measured", liveNaturalWidth > 0 && liveNaturalHeight > 0 && inkItem
-    ? HighlightModel.inkRect(inkItem, root.vertical) : ({ start: 0, length: 0, glyph: false }))
+    ? fixedRoom ? { start: 0, length: liveNaturalWidth, glyph: false } : HighlightModel.inkRect(inkItem, root.vertical) : ({ start: 0, length: 0, glyph: false }))
   // When one kit button is the widget's whole content, measure the text it
   // actually paints: its exact font, its tight glyph bounds and where the
   // text sits. Kit hints give only a width and assume a centred glyph, but
@@ -294,11 +297,12 @@ AnimatedSlot {
     : HighlightModel.inkRect(inkItem, false))
   readonly property var ink: frozenMeasure ? frozenMeasure.ink : liveInk
   readonly property var crossInk: frozenMeasure ? frozenMeasure.crossInk : liveCrossInk
-  // Only free text is capped: a compound (workspaces) or a vertical stack keeps its length.
+  // Only free text is capped: a compound (workspaces), a vertical stack or a
+  // widget that limits itself (the menu bar) keeps its length.
   // In a drawer the cell is the drawer's size (drawerTokens), not the bar's.
   readonly property var slotTokens: drawerHost ? root.drawerTokens : root.metricsOf(homeWindow).tokens
   readonly property var cellPlace: kept("place", CellModel.place(slotTokens, ink.length, CellModel.isGlyph(ink.length, ink.glyph),
-    !root.vertical && !manyTargets))
+    !root.vertical && !manyTargets && !fixedRoom && CellModel.capsText(root.canonicalWidgetId(moduleName))))
   readonly property real landingExtent: naturalWidth > 0 && naturalHeight > 0 ? cellPlace.extent : 0
   // A value that gets narrower keeps its width for a while, so flickering
   // values never make the bar breathe; it grows at once.
@@ -857,6 +861,12 @@ AnimatedSlot {
     if (!groupHeader && activeItem) root.widgetLoaded(instanceKey)
   }
   onModuleSettingsChanged: injectProps()
+  // Which edge of the widget stays put, as Omarchy tells it: at the bar's end
+  // a title with a width of its own draws its divider and opens its list
+  // inwards. "start" is not passed on: it turns the indicators' reveal round,
+  // which Powerbar places itself.
+  readonly property string fixedEdge: region === "right" && !drawerHost ? "end" : "center"
+  onFixedEdgeChanged: injectProps()
 
   function injectProps() {
     // A queued injection can outlive its slot during a layout/plugin reload.
@@ -867,6 +877,7 @@ AnimatedSlot {
       ? root : root.pluginBarApiFor(pluginApiId, moduleName, registered)
     if ("moduleName" in target) target.moduleName = moduleName
     if ("settings" in target) target.settings = moduleSettings
+    if ("fixedEdge" in target) target.fixedEdge = fixedEdge
     root.sizeDrawnIcons(target)
   }
 

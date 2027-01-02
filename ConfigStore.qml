@@ -2,6 +2,7 @@ import QtQuick
 import qs.Commons
 import "BarModel.js" as BarModel
 import "SectionsModel.js" as SectionsModel
+import "ThemeLayoutModel.js" as ThemeLayoutModel
 
 // The bar's config edits, from the moment they show to the moment shell.json
 // has them. Omarchy handles a config write by re-registering every bar widget,
@@ -23,6 +24,11 @@ import "SectionsModel.js" as SectionsModel
 // never live slot state, and must not invent values: what they need is
 // decided once, before the edit is queued (the heal's new instance ids).
 // An edit that throws is dropped with a warning, so it cannot block the rest.
+//
+// A theme can arrange the bar itself. Each config from the host is read for
+// that before it shows, and each write reads the saved config the same way and
+// writes it back after (ThemeLayoutModel), so an edit sees one layout and the
+// groups made on it.
 //
 // Writes go through the shell only while its config names Powerbar as the bar
 // (BarModel.ownsBarConfig): Omarchy saves its whole config with every write,
@@ -56,6 +62,31 @@ QtObject {
   // bar would show: the host's with the queued edits on top), or null.
   property var heal: null
 
+  // function(): what the disk says of the theme (ThemeLayoutModel.onDisk).
+  property var themeOf: null
+  // The theme whose layout the bar shows, "" for the user's own.
+  property string layoutOwner: ""
+  property var lastRead: ({ owner: "", widgets: "" })
+  // Reads a bar config for the theme, in place: each one, and the shell's own
+  // at each write, is asked whose layout it holds (ThemeLayoutModel.ownerOf).
+  function readLayout(bar) {
+    var disk = typeof themeOf === "function" ? themeOf() : ThemeLayoutModel.onDisk()
+    var owner = ThemeLayoutModel.ownerOf(bar.layout, disk, lastRead)
+    lastRead = { owner: owner, widgets: ThemeLayoutModel.widgetsOf(bar.layout) }
+    return ThemeLayoutModel.read(bar, owner, disk.dock)
+  }
+  // The groups made on another layout than the one shown.
+  property var groupsAside: []
+  function readConfig(config) {
+    var bar = JSON.parse(JSON.stringify(Util.isPlainObject(config) ? config : {}))
+    var memo = readLayout(bar)
+    layoutOwner = memo.owner
+    groupsAside = memo.aside.map(function(entry) { return entry.group })
+    return bar
+  }
+
+  // The queue: { run: the mutator, owner: whose layout it was made on }. An
+  // edit never runs on another layout, whose widgets and groups it would miss.
   property var edits: []
   // The host's config under the queued edits: a failed write restores it.
   property var host: null
@@ -77,8 +108,14 @@ QtObject {
   function mutate(mutator) {
     var six = SectionsModel.sixSections(Util.barSections)
     return shell.mutateShellConfig(function(config) {
-      if (Util.isPlainObject(config.bar)) SectionsModel.read(config.bar)
-      try { mutator(config) } finally { if (Util.isPlainObject(config.bar)) SectionsModel.write(config.bar, six) }
+      if (!Util.isPlainObject(config.bar)) return mutator(config, "")
+      SectionsModel.read(config.bar)
+      var memo = readLayout(config.bar)
+      try { mutator(config, memo.owner) } finally {
+        ThemeLayoutModel.write(config.bar, memo)
+        lastRead = { owner: memo.owner, widgets: ThemeLayoutModel.widgetsOf(config.bar.layout) }
+        SectionsModel.write(config.bar, six)
+      }
     })
   }
   function canWrite() { return !retired && shellCanWrite() && BarModel.ownsBarConfig(pending ? host : shown, barId) }
@@ -98,10 +135,10 @@ QtObject {
     if (!pending) host = shown
     queue(mutator)
     showEdits()
-    return edits.indexOf(mutator) >= 0
+    return edits.some(function(edit) { return edit.run === mutator })
   }
   function queue(mutator) {
-    edits = edits.concat([mutator])
+    edits = edits.concat([{ run: mutator, owner: layoutOwner }])
     lastEdit = Date.now()
     flushDelay.restart()
   }
@@ -113,20 +150,31 @@ QtObject {
   // shell refuses is not tried again on the config it failed on.
   function delivered(config) {
     if (applying) return false
+    var given = JSON.stringify(config)
+    config = readConfig(config)
+    if (pending) edits = editsOn(layoutOwner, edits)
     var mend = !retired && shellCanWrite() && BarModel.ownsBarConfig(config, barId) ? healFor(config) : null
-    if (!pending && !mend) return false
+    if (!pending && !mend && JSON.stringify(config) === given) return false
     host = config
     if (mend) queue(mend)
     showEdits()
     return true
   }
 
-  // Each queued edit on the config, dropping (and naming) any that throws.
-  function runEdits(config) {
+  // The edits made on `owner`'s layout; the others go.
+  function editsOn(owner, list) {
+    var mine = list.filter(function(edit) { return edit.owner === owner })
+    if (mine.length < list.length)
+      console.warn("powerbar: the theme's bar layout changed before " + (list.length - mine.length) + " config change(s) were saved; dropped")
+    return mine
+  }
+
+  // Each edit on the config, dropping (and naming) any that throws.
+  function runEdits(list, config) {
     var kept = []
-    for (var edit of edits) {
+    for (var edit of list) {
       try {
-        edit(config)
+        edit.run(config)
         kept.push(edit)
       } catch (error) {
         console.warn("powerbar: a config change failed and was dropped: " + error)
@@ -150,7 +198,7 @@ QtObject {
   // A copy of a config with every queued edit applied: { bar, kept }.
   function withEdits(config) {
     var scoped = { bar: JSON.parse(JSON.stringify(Util.isPlainObject(config) ? config : {})) }
-    scoped.kept = runEdits(scoped)
+    scoped.kept = runEdits(edits, scoped)
     return scoped
   }
 
@@ -179,11 +227,7 @@ QtObject {
       failed()
       return
     }
-    var saved = !retired && shellCanWrite() && mutate(function(config) {
-      for (var edit of queued) {
-        try { edit(config) } catch (error) { console.warn("powerbar: a config change failed and was dropped: " + error) }
-      }
-    }) !== false
+    var saved = !retired && shellCanWrite() && mutate(function(config, owner) { runEdits(editsOn(owner, queued), config) }) !== false
     if (!saved) {
       console.warn("powerbar: the shell did not save " + queued.length + " change(s) to shell.json; the bar shows the saved config again")
       showConfig(restore)

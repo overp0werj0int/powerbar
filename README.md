@@ -382,6 +382,20 @@ omarchy-shell powerbar set shortcut.bar:keys "SUPER + B"
 omarchy-shell powerbar set shortcut.bar:search "SUPER + CTRL + SLASH"
 ```
 
+## Themes that change the bar
+
+Some Omarchy themes arrange the bar as well as colour it, such as Omarchy 95 or
+OmacOS X. Powerbar stays on and shows the theme's widgets where the theme puts
+them. Your own layout and groups come back with your next theme. A change you
+make while such a theme is on is kept for that theme.
+
+- The first time you switch to one, Omarchy's bar shows for a moment before
+  Powerbar returns.
+- To have Omarchy's bar under one of them, run `omarchy bar reset` while it is
+  on. `omarchy bar use p0werj0int.powerbar` there brings Powerbar back.
+- A theme's pinstripes need a solid bar. If you share a clearer Surface with
+  every theme, set Surface to *Theme* for that one (Preferences > Look).
+
 ## For theme authors: `powerbar.toml`
 
 A theme can ship `powerbar.toml`, and you can add or change one for any theme
@@ -517,7 +531,7 @@ keyboard focus in the keyboard mode, through Quickshell's Hyprland module.
 | --- | --- | --- |
 | `~/.config/omarchy/shell.json` | Its settings and Omarchy's bar keys | Through the shell, only under `bar`: its own `powerbar*` keys, the bar keys you change in Powerbar (`layout`, including the tray's `hidden` and `pinned` lists when you move an icon out of it or back, `position`, `background` / `transparent`; `centerAnchor` only on an Omarchy without the center's sections), and on first start a `powerbarInstance` id on each widget entry. Edits made at the bar are saved together once you leave it (at most 20 s after the last one), and nothing is written while the config names another bar. Omarchy's bar commands write it as they always do |
 | `~/.config/hypr/bindings.lua` | With your other `~/.config/hypr/*.lua` files, Omarchy's default bindings and `hyprctl binds`, to show every shortcut | Only its marked block, when you set a shortcut: replaced in one step (through a symlink, in the file it points to), and put back if Hyprland then reports a new config error. Once Hyprland has taken the block, it also removes the marked loader in `hyprland.lua` (backed up first) and the `~/.config/hypr/powerbar.lua` it loads, left by early Powerbar builds (only when it still has their generated header); a damaged loader is left alone |
-| `~/.local/state/omarchy/` | `current/theme/powerbar.toml`, `current/theme.name`, `toggles/bar-off` | `toggles/bar-off`, only through Omarchy's own toggle commands: `powerbar show` / `hide`, and Omarchy's bar toggle on an autohidden bar |
+| `~/.local/state/omarchy/` | `current/theme/powerbar.toml`, `current/theme/unpacked/shell.json` (what the theme does to the bar), `current/theme.name`, `theme-layout-edits.json` (whether you chose a bar for the theme), `toggles/bar-off` | `toggles/bar-off`, only through Omarchy's own toggle commands: `powerbar show` / `hide`, and Omarchy's bar toggle on an autohidden bar. `theme-layout-edits.json`, only through Omarchy: your changes to a theme's bar, and Powerbar as the bar there |
 | `~/.config/omarchy/themes/`, `$OMARCHY_PATH` | Installed themes (to drop settings for themes you removed), Omarchy's emoji list, whether Omarchy has the glassy background | Nothing |
 | `/usr/share/omarchy-platform/display-cutouts.json` | Which screens have a notch, and how tall, as Omarchy's bar reads it | Nothing |
 | The folder of a widget's plugin (`~/.config/omarchy/plugins/<id>`, `$OMARCHY_PATH/shell/plugins/…`) | Only when the shell's widget list has lost that widget's component: its `manifest.json` and the bar widget QML it names, as the shell loads them | Nothing |
@@ -529,6 +543,7 @@ keyboard focus in the keyboard mode, through Quickshell's Hyprland module.
 | `omarchy-toggle-bar`, `omarchy-toggle bar-off off` | `omarchy-shell powerbar show` / `hide`; Omarchy's bar toggle on an autohidden bar |
 | `omarchy-bar-text-color` | A transparent bar picks its text colour over the wallpaper, as Omarchy's does |
 | `omarchy-bar background` (asked every 0.1 s with `seq` and `sleep`, for 3 s at most), `omarchy-bar sync-glass` | The bar's background changes, on an Omarchy with the glassy background |
+| `ThemeKeep.sh` (`cat`, `jq`, `omarchy-bar use`) | As the bar goes away: keeps Powerbar on, once for each theme that arranges the bar itself and took it off |
 | `hyprctl -j animations` | As the bar loads and when Hyprland reloads: whether animations are on, and the layer fade's speed and curve for the key legend |
 | `notify-send` | First start: offers the bar shortcuts (free, or what holds them) in a notification that stays until dismissed; a click opens Preferences at them. After an update: asks for a shell restart, once, in a notification that stays until dismissed |
 | `hyprctl binds` (under `timeout 3s`), `head -c` | Reading shortcuts (Preferences, the keyboard mode, `shortcuts`): Hyprland's binds and each binding file, 1 MB at most |
