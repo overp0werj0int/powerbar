@@ -85,7 +85,7 @@ Item {
     visible: !icon.hasImage && icon.isGroup
     group: icon.isGroup ? icon.record : null
     faceMode: "glyph"
-    color: Commons.Color.accent
+    color: Skin.mark
     fontSize: Math.round(icon.size * 0.72)
     imageSize: Math.round(icon.size * 0.72)
   }
@@ -108,7 +108,7 @@ Item {
     visible: !icon.hasImage && !icon.isGroup && !icon.trayShown
     text: icon.key ? icon.preferences.icon(icon.record) : ""
     textFormat: Text.PlainText
-    color: icon.record && icon.record.groupId ? Commons.Color.accent : icon.color
+    color: icon.record && icon.record.groupId ? Skin.mark : icon.color
     font.family: icon.key ? icon.preferences.iconFont(icon.record) : Style.font.family
     font.pixelSize: Math.round(icon.size * 0.72)
   }

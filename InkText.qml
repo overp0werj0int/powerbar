@@ -19,6 +19,6 @@ GrayText {
   lineHeightMode: Text.FixedHeight
   lineHeight: Ink.line(font.pixelSize)
   transform: Translate {
-    y: Math.max(0, Math.round((ink.lineHeight - ink.font.pixelSize * 1.32) / 2))
+    y: Ink.drop(ink.font.pixelSize)
   }
 }

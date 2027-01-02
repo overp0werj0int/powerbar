@@ -88,7 +88,7 @@ Item {
                 Accessible.role: Accessible.RadioButton
                 Accessible.name: modelData.label
                 Accessible.checked: chosen
-                color: activeFocus ? Style.focusFillFor(Commons.Color.popups.text, Commons.Color.accent) : chosen ? Qt.alpha(Commons.Color.accent, 0.28) : rowMouse.containsMouse ? Qt.alpha(Commons.Color.popups.text, 0.06) : "transparent"
+                color: activeFocus ? Style.focusFillFor(Commons.Color.popups.text, Commons.Color.accent) : chosen ? Qt.alpha(Skin.mark, 0.28) : rowMouse.containsMouse ? Qt.alpha(Commons.Color.popups.text, 0.06) : "transparent"
                 borderSpec: activeFocus ? Border.controlSpec("focus", Commons.Color.popups.text, Commons.Color.accent) : Border.none()
                 Keys.onPressed: function (event) {
                     if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
@@ -114,9 +114,9 @@ Item {
                     width: Style.space(34)
                     height: Style.space(10)
                     radius: Round.small
-                    color: row.chosen ? Commons.Color.accent : "transparent"
+                    color: row.chosen ? Skin.mark : "transparent"
                     border.width: 1
-                    border.color: row.chosen ? Qt.alpha(Commons.Color.accent, 0.9) : Qt.alpha(Commons.Color.popups.text, 0.4)
+                    border.color: row.chosen ? Qt.alpha(Skin.mark, 0.9) : Qt.alpha(Commons.Color.popups.text, 0.4)
                     transform: Matrix4x4 {
                         matrix: Qt.matrix4x4(1, -0.84, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
                     }

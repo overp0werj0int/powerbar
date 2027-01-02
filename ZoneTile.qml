@@ -116,7 +116,7 @@ Item {
         radius: cell.radius
         topLeftRadius: cell.topRadius
         topRightRadius: cell.topRadius
-        color: cell.dashed ? "transparent" : Qt.tint(Qt.rgba(Commons.Color.popups.background.r, Commons.Color.popups.background.g, Commons.Color.popups.background.b, 1), Qt.alpha(Commons.Color.popups.text, cell.lead ? 0.09 : 0.065))
+        color: cell.dashed ? "transparent" : Skin.panelFill(cell.lead ? 0.09 : 0.065)
         borderSpec: cell.dashed ? Border.none() : cell.borderSpec
     }
     Item {

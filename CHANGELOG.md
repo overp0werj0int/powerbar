@@ -14,6 +14,15 @@
   - `omarchy bar reset` while such a theme is on keeps Omarchy's bar for it.
   - A theme's line along the bar and its pinstripes are drawn, as on Omarchy's
     bar.
+  - Themes that draw their own cards or arrange the bar show their own look,
+    menus included, even if you share a look with every theme. Pick
+    *Everywhere* on Look to use yours there too.
+  - Preferences take on a theme's whole look: its frame, bevels and pinstripes
+    on the page, its buttons for widgets and keycaps, its text fields. Marks
+    stay readable where the theme's accent is not, and the layers and the key
+    legend fit under a theme with a tall font.
+  - Names in menus stay readable under a theme whose cards are another colour
+    than its bar (Gameboy).
   - The menu bar, the window list and the screen title are no longer cut at
     160 px, and the active window widget keeps its divider and its width.
   - A theme's picture frame no longer covers islands in another colour than

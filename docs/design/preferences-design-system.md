@@ -59,14 +59,16 @@ on 2026-10-30 and will drift as the code changes.
 
 ## 2. Tokens in QML
 
-Four files in the repo root carry the system. Use them; do not set sizes,
-tiers, gaps or radii by hand.
+These files in the repo root carry the system. Use them; do not set sizes,
+tiers, gaps, radii, edges or fills by hand.
 
 | File | Kind | Members |
 |---|---|---|
 | `Ink.qml` | singleton | `page`, `section`, `label`, `caption` (px); `secondary` 0.786, `disabled` 0.382; `text` (the popups' text colour); `tint(tier)`; `line(size)`; `size(role)` |
 | `Gap.qml` | singleton | `xxs` `xs` `s` `m` `l` `xl` `xxl` `xxxl`; `control` (25); `switchRow` (28) |
 | `Round.qml` | singleton | `card`, `container`, `control`, `small` |
+| `Skin.qml` | singleton | `page`, `text`; `card`, `cardFill`, `cardLines`; `panelSpec(faint)`, `panelFill(tint)`; `button`, `field`, `fieldFocus`; `fill(state)`; `mark`; `carved`, `shaped`, `drawn`, `styled`, `fieldDrawn` |
+| `SkinSurface.qml` | component | `BorderSurface` with `themeFill` and `themeLines`, drawn where this Omarchy can |
 | `InkText.qml` | component | `GrayText` with `role: "page" \| "section" \| "label" \| "caption"`, `tier` (default 1, a caption's `Ink.secondary`), `disabled` |
 
 ```qml
@@ -155,7 +157,7 @@ Text colour is the popups' text colour (`Commons.Color.popups.text`,
 
 - Hover is the only state between tiers: an inactive tab or Close at
   secondary goes towards primary under the pointer.
-- The accent (`Commons.Color.accent`) marks state, not rank: the current
+- The accent (`Skin.mark`, which stays readable on the sheet, PREFS-137) marks state, not rank: the current
   tab's underline and keycap, chosen pick rings, action rows, the leader,
   outlines of landing places, a draft value. Errors use `Commons.Color.urgent`.
 - A dimmed control dims as a whole (its text, mark and fill) to the disabled
@@ -811,6 +813,19 @@ The slab edge and the band are `Ink.slabEdge(light)` and `Ink.band(light)`.
 Everything else is theme colour at fixed alphas, so it follows any theme.
 Do not hard-code a hex colour.
 
+Some themes also draw their cards and controls their own way: a bevel, a
+gradient, pinstripes, a picture frame, 2 px lines. `Skin` says what each
+surface takes from them, and gives the quiet look above to a theme that has
+none (PREFS-136):
+
+| Surface | Takes | Token |
+|---|---|---|
+| The sheet | The card's edge, frame, fill and lines | `Skin.card`, `cardFill`, `cardLines` |
+| A tile, strip, inspector, name tip | The card's edge (a frame's colour as a line) | `Skin.panelSpec(0.12)`, `panelFill(0.065)` |
+| A chip, face, keycap, dropdown | The button's edge and fill, per state | `Skin.button`, `fill("normal")` |
+| A fader's knob and track | The button's shape; a groove under a bevel | `Skin.shaped`, `carved` |
+| A typed value, the filter, a preview box | The text field's edge and fill | `Skin.field`, `fieldFocus`, `fill("field")` |
+
 ## 16. Accessibility
 
 Contrast of the text colour at each alpha on Cumulus (text #eee2cc; the
@@ -890,6 +905,7 @@ layer tile 9 %):
 | A rise that fades out | Drops in the same frame |
 | Secondary text under 4.5 : 1 | Secondary is 0.786 |
 | A control the legend does not explain | `keyHints` |
+| A surface that stays flat and grey under Omarchy 95 or OmacOS X | Its `Skin` token |
 
 ## 19. Sources
 

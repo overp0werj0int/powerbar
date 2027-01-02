@@ -173,8 +173,11 @@ Item {
     })
     // The legend's band: its tallest list (five rows, a chip's) and the
     // margins around it, whatever it shows now, so the layers never resize
-    // as focus moves.
-    readonly property real legendBand: Gap.xl + 5 * capProbe.implicitHeight + 4 * Gap.s
+    // as focus moves. Its lines close up when a theme's tall font leaves the
+    // layers less than they need.
+    readonly property real legendRow: Math.max(capProbe.implicitHeight, Ink.line(Ink.caption))
+    readonly property real legendGap: Math.max(0, Math.min(Gap.s, (height - stackTop - Gap.xl - 5 * legendRow - Model.stackLayers(plateFloors, tilt, planeDistance, layerGap).height) / 4))
+    readonly property real legendBand: Gap.xl + 5 * legendRow + 4 * legendGap
     readonly property real stackRoom: Math.max(0, height - stackTop - legendBand)
     readonly property var plateHeights: Model.shareLayers(plateDemands, plateFloors, stackRoom, tilt, planeDistance, layerGap)
     readonly property var stack: Model.stackLayers(plateHeights, tilt, planeDistance, layerGap)
@@ -212,8 +215,7 @@ Item {
     readonly property bool inkBacked: {
         if (!bar || !bar.barForeground)
             return false;
-        var a = AppearanceModel.luminance(bar.barForeground), b = AppearanceModel.luminance(Commons.Color.popups.background);
-        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) < 3;
+        return AppearanceModel.contrast(bar.barForeground, Commons.Color.popups.background) < 3;
     }
     // The bar shelf draws the bar as it is: its cell geometry at the size it
     // has on a top edge, its text colour and font, its surface (opaque: the
@@ -1031,7 +1033,7 @@ Item {
         z: 115
         anchors.fill: parent
         ShapePath {
-            strokeColor: Commons.Color.accent
+            strokeColor: Skin.mark
             strokeWidth: 1
             strokeStyle: ShapePath.DashLine
             dashPattern: [4, 4]
@@ -1052,7 +1054,7 @@ Item {
         width: Style.space(6)
         height: width
         radius: width / 2
-        color: Commons.Color.accent
+        color: Skin.mark
     }
     Tile {
         id: pulledChip
@@ -1085,6 +1087,7 @@ Item {
         width: Math.max(Style.space(200), Math.min(Style.space(640), inspector.x - Gap.xl))
         z: 118
         lines: editor.legend
+        rowSpacing: editor.legendGap
     }
 
     // One layer: a plate tilted back about its top edge, holding the
@@ -1292,7 +1295,7 @@ Item {
         dashLit: targeted
         lead: mode === "shown"
         // An empty tile waiting for a drop is outlined the way a landing place is.
-        borderSpec: cell.targeted && cell.list.length === 1 ? Border.flat(Commons.Color.accent, 1) : Border.flat(Qt.alpha(Commons.Color.popups.text, 0.12), 1)
+        borderSpec: cell.targeted && cell.list.length === 1 ? Border.flat(Skin.mark, 1) : Skin.panelSpec(0.12)
         pad: editor.tilePad
         topRadius: capped ? 0 : radius
         // The cursor's tile rises off its layer (ZoneTile, PREFS-104), a
@@ -1438,11 +1441,12 @@ Item {
             DeskStrip {
                 title: panel.record ? editor.preferences.title(panel.record) : ""
                 caption: panel.isGroup ? (panel.group ? panel.group.items.length + (panel.group.items.length === 1 ? " widget" : " widgets") + " in this group" : "") : panel.trayIcon ? (panel.inTray ? "In Omarchy's tray" : "Moved out of Omarchy's tray") : panel.record ? panel.record.id : ""
-                Rectangle {
+                BorderSurface {
                     Layout.fillWidth: true
                     Layout.preferredHeight: Gap.xxxl
                     radius: Round.control
-                    color: Qt.tint(Qt.rgba(Commons.Color.popups.background.r, Commons.Color.popups.background.g, Commons.Color.popups.background.b, 1), Qt.rgba(0, 0, 0, 0.2))
+                    color: Qt.tint(Skin.page, Qt.rgba(0, 0, 0, 0.2))
+                    borderSpec: Skin.fieldDrawn ? Skin.field : Border.none()
                     clip: true
                     WidgetIcon {
                         anchors.centerIn: parent

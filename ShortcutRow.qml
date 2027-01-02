@@ -146,7 +146,7 @@ BorderSurface {
   // A control's height at least, xs above and below its text.
   implicitHeight: Math.max(Gap.control, (stacked ? grid.implicitHeight : labelColumn.implicitHeight) + 2 * Gap.xs)
   radius: Round.control
-  color: phase !== "idle" ? Qt.tint(base, Qt.alpha(Commons.Color.accent, 0.1))
+  color: phase !== "idle" ? Qt.tint(base, Qt.alpha(Skin.mark, 0.1))
     : cursor ? Qt.tint(base, Style.focusFillFor(Commons.Color.popups.text, Commons.Color.accent))
     : rowMouse.containsMouse && usable ? Qt.alpha(Commons.Color.popups.text, 0.14) : "transparent"
   borderSpec: phase !== "idle" || cursor ? Border.controlSpec("focus", Commons.Color.popups.text, Commons.Color.accent) : Border.none()
@@ -228,7 +228,7 @@ BorderSurface {
       role: "caption"
       elide: Text.ElideRight
       color: row.phase === "confirm" || (row.phase === "recording" && row.notice) ? Commons.Color.urgent
-        : row.phase === "recording" ? Commons.Color.accent : Ink.tint(tier)
+        : row.phase === "recording" ? Skin.mark : Ink.tint(tier)
     }
     KeyCombo {
       visible: !row.stacked || row.shownCaps.length > 0

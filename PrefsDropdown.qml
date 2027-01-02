@@ -67,7 +67,8 @@ Item {
     implicitWidth: Style.spacing.dropdownWidth
     implicitHeight: Gap.control
 
-    BorderSurface {
+    SkinSurface {
+        themeFill: Skin.fill(trigger.focusedNow ? "focus" : trigger.hot ? "hover-cursor" : "normal")
         id: trigger
         width: parent.width
         height: Gap.control

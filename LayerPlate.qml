@@ -77,6 +77,9 @@ Item {
             text: face.caption
             role: "caption"
             wrapMode: Text.WordWrap
+            // Into the gap between layers at most, never onto the next name.
+            maximumLineCount: Math.max(1, Math.floor((face.height + Gap.l - labelColumn.y - y) / lineHeight))
+            elide: Text.ElideRight
         }
     }
     InkText {

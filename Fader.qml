@@ -161,7 +161,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: fader.format(fader.shown)
         tier: Ink.secondary
-        color: fader.drafting ? Commons.Color.accent : Ink.tint(tier)
+        color: fader.drafting ? Skin.mark : Ink.tint(tier)
         font.bold: fader.drafting
       }
     }
@@ -172,19 +172,21 @@ Item {
       height: fader.knobHeight
       // Half the knob in from each end.
       readonly property real inset: fader.knobWidth / 2
-      Rectangle {
+      // A line, or a groove where the theme's controls have a bevel.
+      BorderSurface {
         id: track
         x: 0
         y: (rail.height - height) / 2
         width: rail.width
-        height: Math.max(2, Style.space(2))
+        height: Math.max(2, Style.space(2)) + (Skin.carved ? 2 : 0)
         color: Qt.alpha(Commons.Color.popups.text, 0.18)
+        borderSpec: Skin.carved ? Border.withWidth(Skin.field, 1) : Border.none()
         antialiasing: true
       }
       Rectangle {
-        y: track.y
-        height: track.height
-        x: 0
+        y: track.y + track.borderTop
+        height: track.height - 2 * track.borderTop
+        x: track.borderTop
         width: rail.inset + fader.trackLength * fader.progress
         color: Commons.Color.popups.text
         antialiasing: true
@@ -230,14 +232,16 @@ Item {
         border.color: Border.controlSpec("focus", Commons.Color.popups.text, Commons.Color.accent).color
         antialiasing: true
       }
-      Rectangle {
+      SkinSurface {
         id: knob
         x: rail.inset + fader.trackLength * fader.progress - width / 2
         y: 0
         width: fader.knobWidth
         height: fader.knobHeight
         radius: Round.small
-        color: Commons.Color.popups.text
+        color: Skin.shaped ? Skin.page : Commons.Color.popups.text
+        themeFill: Skin.fill("normal")
+        borderSpec: Skin.shaped ? Skin.button : Border.none()
         antialiasing: true
         scale: fader.dragging ? 1.15 : pointer.containsMouse ? 1.1 : 1
         Behavior on x {

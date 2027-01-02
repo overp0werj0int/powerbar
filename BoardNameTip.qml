@@ -112,8 +112,8 @@ BorderSurface {
     width: tipRow.implicitWidth + 2 * Gap.l
     height: tipRow.implicitHeight + 2 * Gap.m
     radius: Round.container
-    color: Qt.tint(Qt.rgba(Commons.Color.popups.background.r, Commons.Color.popups.background.g, Commons.Color.popups.background.b, 1), Qt.alpha(Commons.Color.popups.text, 0.1))
-    borderSpec: Border.flat(Qt.alpha(Commons.Color.popups.text, 0.16), 1)
+    color: Skin.panelFill(0.1)
+    borderSpec: Skin.panelSpec(0.16)
     Row {
         id: tipRow
         anchors.centerIn: parent

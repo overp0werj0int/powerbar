@@ -121,11 +121,26 @@ BorderSurface {
       Layout.alignment: Qt.AlignVCenter
     }
     Item {
+      id: box
+      // A theme with text fields of its own shows the value in one.
+      readonly property bool drawn: Skin.fieldDrawn
       Layout.fillWidth: true
       Layout.fillHeight: true
+      Layout.topMargin: drawn ? Gap.xxs : 0
+      Layout.bottomMargin: Layout.topMargin
+      SkinSurface {
+        visible: box.drawn
+        anchors.fill: parent
+        radius: Round.small
+        color: "transparent"
+        themeFill: Skin.fill("field")
+        borderSpec: row.editing ? Skin.fieldFocus : Skin.field
+      }
       InkText {
         visible: !row.editing
         anchors.fill: parent
+        anchors.leftMargin: box.drawn ? Gap.s : 0
+        anchors.rightMargin: anchors.leftMargin
         verticalAlignment: Text.AlignVCenter
         horizontalAlignment: Text.AlignRight
         text: row.value || row.placeholder
@@ -137,6 +152,8 @@ BorderSurface {
         id: input
         visible: row.editing
         anchors.fill: parent
+        anchors.leftMargin: box.drawn ? Gap.s : 0
+        anchors.rightMargin: anchors.leftMargin
         verticalAlignment: TextInput.AlignVCenter
         horizontalAlignment: TextInput.AlignRight
         clip: true

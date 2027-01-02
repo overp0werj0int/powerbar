@@ -34,6 +34,27 @@ Singleton {
   function slabEdge(light) {
     return Qt.rgba(0, 0, 0, light ? 0.3 : 0.45);
   }
+  // How far down text goes in its line: a fixed line sets its glyphs at the
+  // top. Half the extra room, by JetBrains Mono's proportions, which most
+  // fonts are near; a font far from them (a theme's own) by where its
+  // capitals are.
+  function drop(size) {
+    var room = Math.max(0, Math.round((line(size) - size * 1.32) / 2));
+    var caps = Math.round((line(size) - capTop * size) / 2 - (ascent - capTop) * size);
+    return Math.abs(caps - room) >= 2 ? caps : room;
+  }
+  readonly property real ascent: fontMetrics.ascent / 100
+  readonly property real capTop: -capMetrics.tightBoundingRect.y / 100
+  FontMetrics {
+    id: fontMetrics
+    font.family: Style.font.family
+    font.pixelSize: 100
+  }
+  TextMetrics {
+    id: capMetrics
+    font: fontMetrics.font
+    text: "H"
+  }
   function size(role) {
     return role === "page" ? page : role === "section" ? section : role === "caption" ? caption : label;
   }

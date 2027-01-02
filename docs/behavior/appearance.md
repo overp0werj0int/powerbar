@@ -64,7 +64,7 @@ Storage: the look lives in `bar.powerbarAppearance` of shell.json: `all` (values
 
 - **LOOK-15** With `borders` false no border is drawn and "Border width" is disabled. Unset is not false: with nothing chosen the theme's own border shows. The flat strip never draws a border. Code: Bar.qml borderFor (`powerbarIslandBorders === false` gives Border.none).
 
-- **LOOK-157** On an opaque bar (`bar.background`, LOOK-140) the flat style draws the edge a theme gives the bar (`[shell.bar]` `border`), as Omarchy's bar does. The lines a theme draws over the bar's background (its `background-texture`, such as pinstripes) show in the flat, floating and islands styles. They are opaque, so they don't show once Surface is clearer than the theme's own bar. Neither shows on the notch's black zones. Code: ThemeEdge.qml.
+- **LOOK-157** On an opaque bar (`bar.background`, LOOK-140) the flat style draws the edge a theme gives the bar (`[shell.bar]` `border`), as Omarchy's bar does. The lines a theme draws over the bar's background (its `background-texture`, such as pinstripes) show in the flat, floating and islands styles and on drawers and menus. They are opaque, so they don't show once Surface is clearer than the theme's own bar. Neither shows on the notch's black zones. Code: ThemeEdge.qml.
 
 - **LOOK-158** A theme's picture frame for cards (`frame_image`) goes round islands, the floating bar and drawers only while the bar is solid and of the card's colour, since the picture brings the card's fill along. Otherwise, and with a "Border width" of your own, they get a plain line in the theme's border colour. Code: AppearanceModel.frameFits, Bar.qml themeIslandBorder, borderFor.
 
@@ -94,7 +94,10 @@ Storage: the look lives in `bar.powerbarAppearance` of shell.json: `all` (values
 
 - **LOOK-27** Shape, Surface and Shadow each have a scope selector. With no user values stored, every tile reads "Theme": its controls are disabled and show the theme's values (from its `powerbar.toml`, else Omarchy's and Hyprland's), with the hint "Using <theme>'s look." (or "Using <theme>'s Powerbar look." when the theme file sets values for that tile). Code: AppearanceModel.scopeOf, resolve; Preferences.qml scopeHint.
 
-- **LOOK-28** Once a tile holds shared ("Everywhere") values, every theme that has not chosen a scope for that tile follows Everywhere, and the hint reads "Yours, in every theme that has no own choice." (or "Yours everywhere; <theme> has its own look." when the theme file sets that tile). Code: AppearanceModel.defaultScope.
+- **LOOK-28** Once a tile holds shared ("Everywhere") values, every theme that has not chosen a scope for that tile follows Everywhere (LOOK-159 has the exception), and the hint reads "Yours, in every theme that has no own choice." (or "Yours everywhere; <theme> has its own look." when the theme file sets that tile). Code: AppearanceModel.defaultScope.
+
+- **LOOK-159** A theme that draws its own cards (a picture frame, a bevel or lines over them) or arranges the bar starts each tile on Theme even while Everywhere values exist, since those would undo its look. Picking Everywhere or Just here for it works as for any theme, and is kept. Code: AppearanceModel.defaultScope (`look.styled`), Bar.qml themeStyled.
+- **LOOK-160** Names in a menu or drawer and text on tooltips are the theme's menu, popup or tooltip text colour; where that has less than 4.5 : 1 contrast with the bar's colour, which these surfaces have, and the bar's text has more, they are the bar's (Gameboy: a green card, a grey bar). Code: AppearanceModel.overlayText, Bar.qml overlayInk.
 
 - **LOOK-29** The first pick of Everywhere for a tile shares what the tile shows at that moment: the shown values (including ones from the theme's file) are copied into the shared set, so nothing changes on screen. Code: AppearanceModel.setScope.
 

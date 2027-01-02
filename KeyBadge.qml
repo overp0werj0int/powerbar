@@ -3,8 +3,9 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 
-// A key legend, as printed on a keycap.
-BorderSurface {
+// A key legend, as printed on a keycap: the theme's own button where it draws
+// one (Skin).
+SkinSurface {
   id: cap
   property string text: ""
   property color foreground: Commons.Color.popups.text
@@ -13,8 +14,9 @@ BorderSurface {
   // taller line, and caps of one row must share one height.
   implicitHeight: Math.ceil(metrics.height) + 2 * Gap.xxs
   radius: Round.small
-  color: Qt.alpha(foreground, 0.07)
-  borderSpec: Border.flat(Qt.alpha(foreground, 0.22), 1)
+  color: Qt.alpha(foreground, Skin.carved ? 0 : 0.07)
+  themeFill: Skin.fill("normal")
+  borderSpec: Skin.drawn ? Border.controlSpec("normal", foreground, Commons.Color.accent) : Border.flat(Qt.alpha(foreground, 0.22), 1)
   Accessible.ignored: true
   FontMetrics { id: metrics; font: label.font }
   GrayText {

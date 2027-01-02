@@ -151,7 +151,7 @@ Item {
             spacing: Gap.s
             KeyBadge {
                 text: tab.index + 1
-                foreground: tab.current ? Commons.Color.accent : Commons.Color.popups.text
+                foreground: tab.current ? Skin.mark : Commons.Color.popups.text
                 anchors.verticalCenter: parent.verticalCenter
             }
             InkText {
@@ -459,8 +459,9 @@ Item {
     // Choosing an opacity ends Omarchy's clear or glassy bar (`omarchy bar
     // background`, or `transparent` before it).
     function setLook(tile, key, value) {
+        var look = bar ? bar.themeLook : ({});
         writeLook(function (b, theme) {
-            AppearanceModel.setValue(b, theme, tile, key, value);
+            AppearanceModel.setValue(b, theme, tile, key, value, look);
             if (tile === "surface" && key === "opacity") {
                 delete b.transparent;
                 delete b.background;
@@ -774,19 +775,21 @@ Item {
             anchors.fill: parent
         }
         // The page: a sheet one gap inside the window, the popups background
-        // with the floating bar's rounding and border, no shadow. The header and
+        // with the floating bar's rounding and the theme's own card edge, fill
+        // and lines (Skin, PREFS-136), no shadow. The header and
         // footer keep the sheet's margin, so the Layout page's layers line up
         // with them (PREFS-99).
-        Rectangle {
+        SkinSurface {
             id: card
             anchors.fill: parent
             anchors.margins: window.gap
             radius: Round.card
-            border.width: 1
-            border.color: Commons.Color.popups.border
+            borderSpec: Skin.card
+            themeFill: Skin.cardFill
+            themeLines: Skin.cardLines
             // The golden card (PREFS-133): xxxl at the sides, xl above and below.
             readonly property real inset: Gap.xxxl
-            color: Qt.rgba(Commons.Color.popups.background.r, Commons.Color.popups.background.g, Commons.Color.popups.background.b, 1)
+            color: Skin.page
             // Pages sliding off keep to the card.
             clip: pages.sliding
             focus: true
@@ -898,7 +901,7 @@ Item {
                     // A hairline in the focused control's shape, pad out
                     // (PREFS-134): square on a square theme.
                     radius: Style.cornerRadius > 0 ? (target && typeof target.radius === "number" ? target.radius : Round.control) + pad : 0
-                    borderSpec: Border.flat(Commons.Color.accent, 1)
+                    borderSpec: Border.flat(Skin.mark, 1)
                     onTargetChanged: {
                         gliding = true;
                         glideEnd.restart();
@@ -1007,7 +1010,7 @@ Item {
                         width: tab ? tab.width - 2 * Gap.m : 0
                         height: Math.max(2, Style.space(2))
                         radius: height / 2
-                        color: Commons.Color.accent
+                        color: Skin.mark
                         Behavior on x {
                             enabled: prefs.opened && prefs.bar && prefs.bar.animationsEnabled
                             NumberAnimation {

@@ -64,7 +64,7 @@ ZoneTile {
   animate: !!desk && desk.animate
   lightTheme: !!desk && desk.lightTheme
   current: holdsCursor
-  borderSpec: Border.flat(Qt.alpha(Commons.Color.popups.text, 0.12), 1)
+  borderSpec: Skin.panelSpec(0.12)
   Accessible.role: Accessible.Grouping
   Accessible.name: title
 

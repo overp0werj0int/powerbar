@@ -393,8 +393,9 @@ make while such a theme is on is kept for that theme.
   Powerbar returns.
 - To have Omarchy's bar under one of them, run `omarchy bar reset` while it is
   on. `omarchy bar use p0werj0int.powerbar` there brings Powerbar back.
-- A theme's pinstripes need a solid bar. If you share a clearer Surface with
-  every theme, set Surface to *Theme* for that one (Preferences > Look).
+- These themes, and ones that draw their own cards such as Bound, show their
+  own look even if you share one with every theme. To use yours there too, pick
+  *Everywhere* for that theme (Preferences > Look).
 
 ## For theme authors: `powerbar.toml`
 

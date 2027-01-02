@@ -430,8 +430,8 @@ Item {
           Layout.fillWidth: true
           Layout.preferredHeight: Style.space(170)
           radius: Math.max(0, Style.cornerRadius - Style.space(2))
-          color: ownDrop.containsDrag ? Qt.alpha(Commons.Color.accent, 0.1) : "transparent"
-          borderSpec: Border.flat(ownDrop.containsDrag ? Commons.Color.accent : Qt.alpha(Commons.Color.popups.text, 0.3), 1)
+          color: ownDrop.containsDrag ? Qt.alpha(Skin.mark, 0.1) : "transparent"
+          borderSpec: Border.flat(ownDrop.containsDrag ? Skin.mark : Qt.alpha(Commons.Color.popups.text, 0.3), 1)
           DropArea { id: ownDrop; anchors.fill: parent }
           ColumnLayout {
             anchors.centerIn: parent

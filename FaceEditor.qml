@@ -104,7 +104,7 @@ Item {
     property bool hot: false
     readonly property bool marked: face.cursorHere && face.cursor === stop
     radius: Round.small
-    color: marked ? Qt.alpha(Commons.Color.accent, 0.18) : hot ? Qt.alpha(face.layout.barInk, 0.1) : "transparent"
+    color: marked ? Qt.alpha(Skin.mark, 0.18) : hot ? Qt.alpha(face.layout.barInk, 0.1) : "transparent"
     borderSpec: marked ? Border.controlSpec("focus", Commons.Color.popups.text, Commons.Color.accent) : Border.none()
   }
   Row {
@@ -171,7 +171,7 @@ Item {
         verticalAlignment: TextInput.AlignVCenter
         clip: true
         color: face.layout.barInk
-        selectionColor: Qt.alpha(Commons.Color.accent, 0.5)
+        selectionColor: Qt.alpha(Skin.mark, 0.5)
         selectedTextColor: face.layout.barInk
         font.family: face.layout.barFont
         font.pixelSize: Style.font.body

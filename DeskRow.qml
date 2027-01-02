@@ -106,16 +106,17 @@ BorderSurface {
     width: row.width - 2 * Gap.s
     spacing: Gap.m
     // The pick mark.
-    Rectangle {
+    SkinSurface {
       visible: row.pick
       Layout.alignment: Qt.AlignTop
       Layout.topMargin: Math.max(0, (labelText.implicitHeight - height) / 2)
       implicitWidth: Style.space(14)
       implicitHeight: Style.space(14)
       radius: width / 2
-      color: row.checked ? Commons.Color.accent : "transparent"
-      border.width: row.checked ? 0 : 1
-      border.color: Qt.alpha(Commons.Color.popups.text, 0.45)
+      roundingPower: 2
+      color: row.checked ? Skin.mark : "transparent"
+      themeFill: row.checked ? null : Skin.fill("field")
+      borderSpec: row.checked ? Border.none() : Border.flat(Qt.alpha(Commons.Color.popups.text, 0.45), 1)
       antialiasing: true
       // The cursor's ring round the mark alone, xs out as the fader's
       // knob has it, when the row's area is not marked.
@@ -147,7 +148,7 @@ BorderSurface {
         id: labelText
         Layout.fillWidth: true
         text: row.label
-        color: row.danger ? Commons.Color.error : row.action ? Commons.Color.accent : Ink.tint(1)
+        color: row.danger ? Commons.Color.error : row.action ? Skin.mark : Ink.tint(1)
         horizontalAlignment: row.trailing ? Text.AlignRight : Text.AlignLeft
         elide: Text.ElideRight
       }

@@ -703,9 +703,9 @@ Item {
     readonly property var slabBox: layout.column("hidden")
     readonly property real tileRadius: Round.container
     readonly property real chipRadius: Round.control
-    readonly property color pageColor: Qt.rgba(Commons.Color.popups.background.r, Commons.Color.popups.background.g, Commons.Color.popups.background.b, 1)
+    readonly property color pageColor: Skin.page
     function tileColor(lead) {
-        return Qt.tint(pageColor, Qt.alpha(Commons.Color.popups.text, lead ? 0.09 : 0.065));
+        return Skin.panelFill(lead ? 0.09 : 0.065);
     }
     function pillWidth(n) {
         return layout.textInk(String(n), Style.font.family, Ink.caption).advance + 2 * Gap.s;
@@ -725,7 +725,7 @@ Item {
         visible: false
         text: "x"
     }
-    readonly property real legendBand: Gap.xl + 7 * capProbe.implicitHeight + 6 * Gap.s
+    readonly property real legendBand: Gap.xl + 7 * Math.max(capProbe.implicitHeight, Ink.line(Ink.caption)) + 6 * Gap.s
     readonly property real bottomBand: Math.max(legendBand, selectedGroup ? inspector.height + Gap.xl : 0)
     // The plates share the room as the Layout page's layers do (PREFS-106,
     // PREFS-115): the list's plate as tall as its tallest zone (eight rows at
@@ -875,7 +875,7 @@ Item {
             // The filter (PREFS-42): / opens it from anywhere on the page.
             // Open, it has the focus fill and ring and a caret after its
             // text; closed with text, an accent edge says it still applies.
-            BorderSurface {
+            SkinSurface {
                 id: filterBox
                 readonly property bool live: editor.filtering && editor.stageFocused
                 x: poolFace.labelX
@@ -887,7 +887,8 @@ Item {
                 antialiasing: true
                 radius: editor.chipRadius
                 color: live ? Style.focusFillFor(Commons.Color.popups.text, Commons.Color.accent) : "transparent"
-                borderSpec: live ? Border.controlSpec("focus", Commons.Color.popups.text, Commons.Color.accent) : Border.flat(editor.filterText ? Commons.Color.accent : Qt.alpha(Commons.Color.popups.text, 0.14), 1)
+                themeFill: Skin.fill("field")
+                borderSpec: live ? Skin.fieldFocus : editor.filterText ? Border.flat(Skin.mark, 1) : Skin.field
                 InkText {
                     id: filterLabel
                     x: Gap.s
@@ -1455,7 +1456,7 @@ Item {
                         GroupFace {
                             group: inspector.group
                             faceMode: "glyph"
-                            color: Commons.Color.accent
+                            color: Skin.mark
                             fontFamily: editor.layout.barFont
                             fontSize: Math.round(editor.layout.iconSize * 0.6)
                         }
@@ -1599,7 +1600,7 @@ Item {
         z: 115
         anchors.fill: parent
         ShapePath {
-            strokeColor: Commons.Color.accent
+            strokeColor: Skin.mark
             strokeWidth: 1
             strokeStyle: ShapePath.DashLine
             dashPattern: [4, 4]
@@ -1620,7 +1621,7 @@ Item {
         width: Style.space(6)
         height: width
         radius: width / 2
-        color: Commons.Color.accent
+        color: Skin.mark
     }
     FaceLook {
         id: pulledFace
@@ -1823,7 +1824,7 @@ Item {
         animate: editor.bar.animationsEnabled
         lightTheme: editor.lightTheme
         lead: true
-        borderSpec: targeted ? Border.flat(Commons.Color.accent, 1) : Border.flat(Qt.alpha(Commons.Color.popups.text, 0.12), 1)
+        borderSpec: targeted ? Border.flat(Skin.mark, 1) : Skin.panelSpec(0.12)
         pad: editor.tilePad
         topRadius: capped ? 0 : radius
         camera: editor.beamCamera
@@ -2009,8 +2010,8 @@ Item {
             anchors.fill: parent
             antialiasing: true
             radius: editor.chipRadius
-            color: look.pulledOut ? "transparent" : look.ghost || look.pulled ? Qt.tint(editor.pageColor, Qt.alpha(Commons.Color.popups.text, 0.15)) : look.visibility === "shown" ? Qt.alpha(Commons.Color.accent, look.hovered ? 0.3 : 0.22) : look.visibility === "managed" ? Qt.alpha(Commons.Color.popups.text, look.hovered ? 0.12 : 0.06) : look.hovered ? Qt.alpha(Commons.Color.popups.text, 0.06) : "transparent"
-            borderSpec: look.ghost || look.pulled || look.pulledOut ? Border.flat(Commons.Color.accent, Math.max(1, Math.round(Style.space(1.5)))) : look.isCursor && editor.stageFocused ? Border.controlSpec("focus", Commons.Color.popups.text, Commons.Color.accent) : look.chosen ? Border.flat(Commons.Color.accent, 1) : look.isCursor ? Border.flat(Qt.alpha(Commons.Color.popups.text, 0.35), 1) : Border.none()
+            color: look.pulledOut ? "transparent" : look.ghost || look.pulled ? Qt.tint(editor.pageColor, Qt.alpha(Commons.Color.popups.text, 0.15)) : look.visibility === "shown" ? Qt.alpha(Skin.mark, look.hovered ? 0.3 : 0.22) : look.visibility === "managed" ? Qt.alpha(Commons.Color.popups.text, look.hovered ? 0.12 : 0.06) : look.hovered ? Qt.alpha(Commons.Color.popups.text, 0.06) : "transparent"
+            borderSpec: look.ghost || look.pulled || look.pulledOut ? Border.flat(Skin.mark, Math.max(1, Math.round(Style.space(1.5)))) : look.isCursor && editor.stageFocused ? Border.controlSpec("focus", Commons.Color.popups.text, Commons.Color.accent) : look.chosen ? Border.flat(Skin.mark, 1) : look.isCursor ? Border.flat(Qt.alpha(Commons.Color.popups.text, 0.35), 1) : look.visibility !== "hidden" && Skin.drawn ? Skin.button : Border.none()
         }
         DashedFrame {
             visible: look.visibility === "hidden" && !look.chosen && !look.isCursor && !look.ghost && !look.pulled && !look.pulledOut
@@ -2046,7 +2047,7 @@ Item {
                     anchors.centerIn: parent
                     group: look.group
                     faceMode: "glyph"
-                    color: Commons.Color.accent
+                    color: Skin.mark
                     fontFamily: editor.layout.barFont
                     fontSize: Style.font.body
                 }
@@ -2097,19 +2098,19 @@ Item {
             anchors.fill: parent
             antialiasing: true
             radius: editor.chipRadius
-            color: plus.targeted ? Qt.alpha(Commons.Color.accent, 0.3) : plus.isCursor && editor.stageFocused ? Style.focusFillFor(Commons.Color.popups.text, Commons.Color.accent) : "transparent"
+            color: plus.targeted ? Qt.alpha(Skin.mark, 0.3) : plus.isCursor && editor.stageFocused ? Style.focusFillFor(Commons.Color.popups.text, Commons.Color.accent) : "transparent"
             borderSpec: plus.isCursor && editor.stageFocused ? Border.controlSpec("focus", Commons.Color.popups.text, Commons.Color.accent) : Border.none()
         }
         DashedFrame {
             visible: !(plus.isCursor && editor.stageFocused)
             anchors.fill: parent
             radius: editor.chipRadius
-            stroke: plus.lit ? Commons.Color.accent : Qt.alpha(Commons.Color.popups.text, 0.3)
+            stroke: plus.lit ? Skin.mark : Qt.alpha(Commons.Color.popups.text, 0.3)
         }
         InkText {
             anchors.centerIn: parent
             text: "+"
-            color: plus.lit ? Commons.Color.accent : Ink.tint(Ink.secondary)
+            color: plus.lit ? Skin.mark : Ink.tint(Ink.secondary)
         }
     }
     // A widget's chip in a group's rows, the pool or the dragged copy
